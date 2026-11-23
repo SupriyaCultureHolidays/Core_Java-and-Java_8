@@ -12,5 +12,10 @@ public class RectangleTile extends  Tile{
     double area(){
         return this.length * this.width;
     }
+
+     @Override
+    public String toString() {
+        return getClass().getName();
+    }
     
 }

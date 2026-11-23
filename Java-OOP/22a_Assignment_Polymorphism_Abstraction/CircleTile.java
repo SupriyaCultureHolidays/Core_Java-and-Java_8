@@ -1,4 +1,4 @@
-public class CircleTile extends  Tile{
+public class CircleTile extends Tile {
     protected double radius;
     static final double PI = 3.14;
 
@@ -14,5 +14,14 @@ public class CircleTile extends  Tile{
 
     public double circumference() {
         return this.radius * PI;
+    }
+
+    public final double printBill() {
+        return area() * 1.5;
+    }
+
+    @Override
+    public String toString() {
+        return getClass().getName();
     }
 }

@@ -12,9 +12,19 @@ abstract class Tile {
         return area() * PRICE_PER_SQ_UNIT;
     }
 
-    final void printBill() {
-        System.out.println("Tile Code: " + code);
-        System.out.println("Area: " + area());
-        System.out.println("Price: " + price());
+    // final void printBill() {
+    //     System.out.println("Tile Code: " + code);
+    //     System.out.println("Area: " + area());
+    //     System.out.println("Price: " + price());
+    // }
+    // @Override 
+    public boolean equals(Object obj){
+        if(this==obj){
+            return true;
+        }
+        return false;
     }
+
 }
+
+

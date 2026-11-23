@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 1 Java Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7fb; --card:#ffffff; --text:#1c2333; --muted:#6b7385; --border:#e3e6ee;
+  --accent:#4f6bed; --accent-soft:#e8ecfd; --ok:#1f9d55; --ok-soft:#e3f6ea;
+  --warn:#c2410c; --warn-soft:#fdeee4; --hi:#7c3aed; --hi-soft:#f1eafe;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10131a; --card:#181c26; --text:#e6e9f0; --muted:#9aa3b5; --border:#2a3040;
+    --accent:#7b93ff; --accent-soft:#232b48; --ok:#4ade80; --ok-soft:#1a3326;
+    --warn:#fb923c; --warn-soft:#3a2516; --hi:#b794f6; --hi-soft:#2c2242;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10131a; --card:#181c26; --text:#e6e9f0; --muted:#9aa3b5; --border:#2a3040;
+  --accent:#7b93ff; --accent-soft:#232b48; --ok:#4ade80; --ok-soft:#1a3326;
+  --warn:#fb923c; --warn-soft:#3a2516; --hi:#b794f6; --hi-soft:#2c2242;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Hind Siliguri",system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 16px 80px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:1.7rem}
+.sub{color:var(--muted);margin:4px 0 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px}
+button:hover{border-color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+.stat b{display:block;font-size:1.6rem;font-family:"JetBrains Mono",monospace}
+.stat span{color:var(--muted);font-size:.9rem}
+.bar{height:10px;background:var(--border);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.bar.ok i{background:var(--ok)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 14px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.tab{border-radius:99px}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:14px;overflow:hidden}
+.card-h{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;user-select:none}
+.card-h h3{margin:0;font-size:1.1rem;flex:1}
+.num{width:34px;height:34px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;flex-shrink:0}
+.card.done .num{background:var(--ok-soft);color:var(--ok)}
+.pill{font-size:.75rem;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.p-high{background:var(--warn-soft);color:var(--warn)}
+.p-int{background:var(--hi-soft);color:var(--hi)}
+.p-mod{background:var(--accent-soft);color:var(--accent)}
+.pct{font-family:"JetBrains Mono",monospace;font-size:.85rem;color:var(--muted);min-width:42px;text-align:right}
+.chev{transition:transform .2s;color:var(--muted)}
+.card.open .chev{transform:rotate(90deg)}
+.card-b{display:none;padding:0 16px 16px;border-top:1px solid var(--border)}
+.card.open .card-b{display:block}
+.mini-bar{margin:0 16px 12px}
+h4{margin:16px 0 6px;font-size:.95rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+ul.chk{list-style:none;margin:0;padding:0}
+ul.chk li{padding:3px 0}
+ul.chk ul.chk{padding-left:26px}
+label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:3px 6px;border-radius:6px}
+label:hover{background:var(--accent-soft)}
+input[type=checkbox]{width:17px;height:17px;margin-top:4px;accent-color:var(--ok);flex-shrink:0}
+input:checked + span{color:var(--muted);text-decoration:line-through}
+.assign label span{font-weight:500}
+textarea{width:100%;min-height:70px;font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;margin-top:4px;resize:vertical}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:600;font-size:.9rem}
+.counter{display:flex;align-items:center;gap:8px}
+.counter input{width:64px;font:inherit;padding:4px 6px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-family:"JetBrains Mono",monospace}
+.note{background:var(--accent-soft);border-left:4px solid var(--accent);padding:12px 14px;border-radius:8px;margin:14px 0}
+.next ol{margin:6px 0;padding-left:22px}
+.next li.cur{font-weight:700;color:var(--accent)}
+.today{outline:2px solid var(--accent)}
+@media (max-width:640px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  h1{font-size:1.35rem}
+  .card-h .pill{display:none}
+  th,td{padding:8px 6px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>☕ Phase 1: Java Developer Foundation</h1>
+      <p class="sub">Advanced Core Java · 8 Modules · Java 17/21 · তোমার progress tracker</p>
+    </div>
+    <div class="btns">
+      <button id="themeBtn">🌓 Theme</button>
+      <button id="exportBtn">⬇ Backup</button>
+      <button id="importBtn">⬆ Restore</button>
+      <button id="resetBtn">↺ Reset</button>
+      <input type="file" id="importFile" accept=".json" hidden>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b id="sTopics">0/0</b><span>Topics শেষ</span></div>
+    <div class="stat"><b id="sAssign">0/0</b><span>Assignments শেষ</span></div>
+    <div class="stat"><b id="sInterview">0/140</b><span>Interview Qs</span></div>
+    <div class="stat"><b id="sReady">0/12</b><span>Readiness</span></div>
+  </div>
+  <div class="bar ok"><i id="overallBar"></i></div>
+  <p class="sub" style="margin-top:6px">Overall progress: <b id="overallPct">0%</b></p>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="modules">📚 Modules</button>
+    <button class="tab" data-tab="plan">📅 Study Plan</button>
+    <button class="tab" data-tab="projects">🛠 Projects</button>
+    <button class="tab" data-tab="interview">🎯 Interview</button>
+    <button class="tab" data-tab="ready">✅ Readiness</button>
+  </nav>
+
+  <section class="panel active" id="modules"></section>
+
+  <section class="panel" id="plan">
+    <div class="card open"><div class="card-b" style="display:block;border:0;padding-top:12px">
+      <table><thead><tr><th>✓</th><th>Day</th><th>Module</th></tr></thead><tbody id="planBody"></tbody></table>
+    </div></div>
+    <div class="note">সময় অনুযায়ী দিন বাড়াতে পারো। <b>কোনো topic না বুঝে পরের topic-এ যেও না।</b><br>
+      Collections, Java 8, Multithreading, JVM এবং SOLID-এ বেশি গভীরতা তৈরি করবে। Core Java-তে অপ্রয়োজনীয়ভাবে কয়েক মাস আটকে থেকো না।</div>
+  </section>
+
+  <section class="panel" id="projects">
+    <div class="note">এই ৩টি project-এর মধ্যে অন্তত প্রথম দুটো independently তৈরি করবে।</div>
+    <div id="projBody"></div>
+  </section>
+
+  <section class="panel" id="interview">
+    <div class="card open"><div class="card-b" style="display:block;border:0;padding-top:12px">
+      <table><thead><tr><th>Subject</th><th>Practiced</th><th style="width:35%">Progress</th></tr></thead><tbody id="ivBody"></tbody></table>
+    </div></div>
+  </section>
+
+  <section class="panel" id="ready">
+    <div class="card open"><div class="card-b" style="display:block;border:0;padding-top:12px">
+      <ul class="chk" id="readyBody"></ul>
+    </div></div>
+    <div class="card next"><div class="card-b" style="display:block;border:0;padding-top:12px">
+      <h4 style="margin-top:0">এরপর কী?</h4>
+      <ol>
+        <li class="cur">Phase 1 – Advanced Core Java (এখন)</li>
+        <li>Phase 2 – Maven + Git + JDBC + Advanced SQL</li>
+        <li>Phase 3 – Spring Framework Core</li>
+        <li>Phase 4 – Spring Boot</li>
+        <li>Phase 5 – Hibernate + JPA</li>
+        <li>Phase 6 – Spring Security + JWT</li>
+        <li>Phase 7 – Testing</li>
+        <li>Phase 8 – Docker + Redis + Microservices</li>
+      </ol>
+    </div></div>
+  </section>
+</div>
+
+<script>
+const MODULES = [
+ {id:"m1",title:"Advanced OOP & SOLID Principles",tag:["High priority","p-high"],sections:[
+  {name:"OOP Advanced Concepts",items:[
+   ["SOLID Principles",["SRP – Single Responsibility Principle","OCP – Open/Closed Principle","LSP – Liskov Substitution Principle","ISP – Interface Segregation Principle","DIP – Dependency Inversion Principle"]],
+   "Composition vs Inheritance","Association vs Aggregation vs Composition","Abstraction vs Encapsulation","Tight Coupling vs Loose Coupling","Dependency Injection","Immutable Class","How to create an immutable class","Shallow Copy vs Deep Copy","Object Cloning","Builder Design Pattern basics"]}],
+  assign:["Employee Management System using SOLID","Hotel Booking System using Composition","Create an immutable Employee class","Implement Deep Copy and Shallow Copy"]},
+ {id:"m2",title:"Collections Framework – Advanced",tag:["Very high priority","p-high"],sections:[
+  {name:"2.1 Internal Working",items:["Collection Framework Hierarchy","Iterable vs Collection","List vs Set vs Queue vs Map","ArrayList Internal Working","ArrayList Capacity Growth","LinkedList Internal Working","ArrayList vs LinkedList","Vector vs ArrayList"]},
+  {name:"2.2 Hashing",items:["Hashing Concept","hashCode() Internal Working","equals() Contract","HashMap Internal Working","HashMap Collision","HashMap Bucket","HashMap Treeification","HashSet Internal Working","HashMap vs Hashtable","ConcurrentHashMap Internal Working"]},
+  {name:"2.3 Advanced Collections",items:["TreeMap","TreeSet","LinkedHashMap","PriorityQueue","ArrayDeque","Iterator vs ListIterator","Fail-Fast vs Fail-Safe","Comparable vs Comparator","Collections Utility Class","Unmodifiable vs Immutable Collections"]}],
+  assign:["Remove duplicate employees using HashSet","Sort employees using Comparator","Count word frequency using HashMap","Find top 3 highest-paid employees","Implement LRU Cache using LinkedHashMap"]},
+ {id:"m3",title:"Generics",tag:["Core","p-mod"],sections:[
+  {name:"3.1 Fundamentals",items:["What are Generics?","Generic Classes","Generic Methods","Generic Interfaces","Type Parameters","Multiple Type Parameters"]},
+  {name:"3.2 Advanced Generics",items:["Bounded Type Parameters","Upper Bound Wildcards (? extends)","Lower Bound Wildcards (? super)","Unbounded Wildcards (?)","PECS Principle","Type Erasure","Generic Restrictions"]}],
+  assign:["Create a Generic Repository class","Create a Generic Pair class","Implement a generic method to find maximum values","Practice extends and super wildcards"]},
+ {id:"m4",title:"Java 8 Features – Advanced",tag:["Interview critical","p-int"],sections:[
+  {name:"4.1 Functional Programming",items:["Functional Interface","@FunctionalInterface","Predicate","Function","Consumer","Supplier","BiPredicate","BiFunction","BiConsumer","Lambda Expressions","Method References","Constructor References","Default Methods in Interfaces","Static Methods in Interfaces"]},
+  {name:"4.2 Stream API",items:["Stream Creation","Intermediate vs Terminal Operations","filter()","map()","flatMap()","distinct()","sorted()","limit() and skip()","reduce()","collect()","Collectors.toList()","Collectors.toMap()","Collectors.groupingBy()","Collectors.partitioningBy()","Collectors.joining()","findFirst() and findAny()","anyMatch(), allMatch(), noneMatch()","Optional with Streams","Parallel Streams","Lazy Evaluation"]},
+  {name:"4.3 Optional Advanced",items:["Optional.of()","Optional.ofNullable()","Optional.empty()","isPresent()","isEmpty()","ifPresent()","orElse()","orElseGet()","orElseThrow()","map()","flatMap()","filter()","Optional Best Practices"]}],
+  assign:["Find the second-highest salary","Group employees by department","Find duplicate elements","Find frequency of each character","Partition employees by salary","Convert List of Lists into a single List","Find highest-paid employee in each department","Create a Map of employee ID and name"]},
+ {id:"m5",title:"Exception Handling – Advanced",tag:["Core","p-mod"],sections:[
+  {name:"Topics",items:["Exception Hierarchy","Checked vs Unchecked Exceptions","Error vs Exception","Exception Propagation","try-catch-finally internal behaviour","throw vs throws","Multiple Catch Blocks","Multi-catch","Custom Checked Exception","Custom Unchecked Exception","Exception Chaining","try-with-resources","AutoCloseable","Suppressed Exceptions","Best Practices","Exception Handling in Real Applications"]}],
+  assign:["Create custom InsufficientBalanceException","Create InvalidBookingException","Implement custom exception hierarchy","Use try-with-resources with a file"]},
+ {id:"m6",title:"Multithreading & Concurrency",tag:["High priority","p-high"],sections:[
+  {name:"6.1 Thread Fundamentals",items:["Process vs Thread","Thread Lifecycle","Creating Threads","Thread vs Runnable","Callable vs Runnable","Thread Priority","sleep()","join()","Daemon Threads","Interrupting Threads"]},
+  {name:"6.2 Synchronization",items:["Race Condition","Critical Section","synchronized Method","synchronized Block","Static Synchronization","volatile Keyword","AtomicInteger","Deadlock","Livelock","Starvation","wait()","notify()","notifyAll()"]},
+  {name:"6.3 Executor Framework",items:["Executor","ExecutorService","Thread Pool","Fixed Thread Pool","Cached Thread Pool","Scheduled Executor","Future","CompletableFuture","ConcurrentHashMap","BlockingQueue"]}],
+  assign:["Create two threads to print odd and even numbers","Implement a thread-safe counter","Demonstrate a race condition","Solve Producer-Consumer problem","Create a task executor using ExecutorService","Run two independent tasks using CompletableFuture"]},
+ {id:"m7",title:"JVM & Memory Management",tag:["Interview critical","p-int"],sections:[
+  {name:"Topics",items:["JDK vs JRE vs JVM","Java Compilation Process","Bytecode","ClassLoader","Class Loading Lifecycle","JVM Architecture","Runtime Data Areas","Heap Memory","Stack Memory","Method Area / Metaspace","Program Counter Register","Native Method Stack","Object Creation","Garbage Collection","GC Roots","Strong References","Weak References","Soft References","Phantom References","Memory Leak","StackOverflowError","OutOfMemoryError","String Pool","String Interning"]}],
+  assign:["Demonstrate StackOverflowError safely","Understand object eligibility for garbage collection","Demonstrate String Pool behaviour","Analyse heap and memory using VisualVM or Java Flight Recorder"]},
+ {id:"m8",title:"Modern Java – Java 17 & Java 21",tag:["Modern Java","p-mod"],sections:[
+  {name:"Java 10–17",items:["var Keyword","Local Variable Type Inference","Switch Expressions","Text Blocks","Records","Sealed Classes","Pattern Matching for instanceof","Helpful NullPointerExceptions"]},
+  {name:"Java 21",items:["Virtual Threads","Record Patterns","Pattern Matching for switch","Sequenced Collections","Unnamed Patterns and Variables","String Templates (Java 21-এ preview ছিল, পরে withdrawn — standard feature নয়)"]}],
+  assign:["Create an Employee Record","Implement a sealed Shape hierarchy","Use switch expressions","Compare platform threads and virtual threads"]}
+];
+const PLAN=[["Day 1","Advanced OOP + SOLID"],["Day 2","Collections"],["Day 3","Generics"],["Day 4","Java 8 – Functional Interfaces + Streams"],["Day 5","Optional + Exception Handling"],["Day 6–7","Multithreading"],["Day 8","JVM"],["Day 9","Java 17/21"],["Day 10+","Assignments + Revision + Interview"]];
+const PROJECTS=[
+ {t:"Project 1: Employee Management System",tag:"Required",i:["OOP + SOLID","Collections","Generics","Exception handling","Employee sorting and searching"]},
+ {t:"Project 2: Banking Management System",tag:"Required",i:["OOP design","Custom exceptions","Multithreading","Thread-safe balance operations","Transaction simulation"]},
+ {t:"Project 3: Hotel Booking Console Application",tag:"Optional",i:["SOLID principles","Collections and Streams","Optional","Generics","Booking and payment logic"]}];
+const IV=[["OOP + SOLID",20],["Collections",25],["Generics",10],["Java 8",25],["Exception Handling",10],["Multithreading",20],["JVM",15],["Java 17/21",15]];
+const READY=["SOLID principles-এর ৫টি নিজে explain করতে পারি","HashMap internally কীভাবে কাজ করে explain করতে পারি","equals() এবং hashCode() contract বুঝি","Generics এবং PECS ব্যবহার করতে পারি","Stream API দিয়ে complex data processing করতে পারি","Optional-এর সঠিক ব্যবহার বুঝি","Multithreading এবং synchronization implement করতে পারি","ExecutorService ও CompletableFuture ব্যবহার করতে পারি","JVM memory structure explain করতে পারি","Java 17/21-এর গুরুত্বপূর্ণ features ব্যবহার করতে পারি","কমপক্ষে 2টি Core Java project তৈরি করেছি","নিজের code interview-এ explain করতে পারি"];
+
+const KEY="phase1-java-tracker-v1";
+let S={};
+try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cb=(key,text,cls="")=>`<li class="${cls}"><label><input type="checkbox" data-k="${key}" ${S[key]?"checked":""}><span>${esc(text)}</span></label>`;
+
+function renderModules(){
+  let h="";
+  MODULES.forEach((m,mi)=>{
+    let body="";
+    m.sections.forEach((s,si)=>{
+      body+=`<h4>${esc(s.name)}</h4><ul class="chk">`;
+      s.items.forEach((it,ii)=>{
+        if(Array.isArray(it)){
+          body+=cb(`${m.id}-t-${si}-${ii}`,it[0])+`<ul class="chk">`;
+          it[1].forEach((sub,xi)=>body+=cb(`${m.id}-t-${si}-${ii}-${xi}`,sub)+"</li>");
+          body+="</ul></li>";
+        } else body+=cb(`${m.id}-t-${si}-${ii}`,it)+"</li>";
+      });
+      body+="</ul>";
+    });
+    body+=`<h4>Practice Assignments</h4><ul class="chk assign">`;
+    m.assign.forEach((a,ai)=>body+=cb(`${m.id}-a-${ai}`,`${ai+1}. ${a}`)+"</li>");
+    body+=`</ul><h4>My Notes</h4><textarea data-note="${m.id}" placeholder="এখানে নিজের notes, doubts, GitHub link লিখে রাখো...">${esc(S["note-"+m.id]||"")}</textarea>`;
+    h+=`<div class="card" id="card-${m.id}">
+      <div class="card-h" data-toggle="${m.id}"><div class="num">${mi+1}</div><h3>${esc(m.title)}</h3>
+      <span class="pill ${m.tag[1]}">${m.tag[0]}</span><span class="pct" id="pct-${m.id}">0%</span><span class="chev">▶</span></div>
+      <div class="bar mini-bar"><i id="bar-${m.id}"></i></div>
+      <div class="card-b">${body}</div></div>`;
+  });
+  document.getElementById("modules").innerHTML=h;
+}
+function renderOthers(){
+  document.getElementById("planBody").innerHTML=PLAN.map((p,i)=>`<tr><td><input type="checkbox" data-k="plan-${i}" ${S["plan-"+i]?"checked":""}></td><td><b>${p[0]}</b></td><td>${esc(p[1])}</td></tr>`).join("");
+  document.getElementById("projBody").innerHTML=PROJECTS.map((p,pi)=>`<div class="card open"><div class="card-h"><div class="num">${pi+1}</div><h3>${esc(p.t)}</h3><span class="pill ${p.tag==="Required"?"p-high":"p-mod"}">${p.tag}</span><span class="pct" id="pct-p${pi}">0%</span></div>
+    <div class="bar mini-bar"><i id="bar-p${pi}"></i></div><div class="card-b"><ul class="chk">${p.i.map((x,xi)=>cb(`proj-${pi}-${xi}`,x)+"</li>").join("")}
+    ${cb(`proj-${pi}-gh`,"GitHub-এ push করেছি + README লিখেছি")}</li></ul>
+    <h4>Repo link / Notes</h4><textarea data-note="proj${pi}" placeholder="https://github.com/...">${esc(S["note-proj"+pi]||"")}</textarea></div></div>`).join("");
+  document.getElementById("ivBody").innerHTML=IV.map((q,i)=>`<tr><td>${esc(q[0])}</td><td><div class="counter"><input type="number" min="0" max="${q[1]}" data-iv="${i}" value="${S["iv-"+i]||0}"> / ${q[1]}</div></td><td><div class="bar"><i id="ivbar-${i}"></i></div></td></tr>`).join("")
+   +`<tr><th>Total</th><th id="ivTotal">0 / 140</th><th></th></tr>`;
+  document.getElementById("readyBody").innerHTML=READY.map((r,i)=>cb(`ready-${i}`,r)+"</li>").join("");
+}
+const count=pref=>{const all=[...document.querySelectorAll(`input[data-k^="${pref}"]`)];return [all.filter(x=>x.checked).length,all.length]};
+function update(){
+  let tD=0,tT=0,aD=0,aT=0;
+  MODULES.forEach(m=>{
+    const [td,tt]=count(m.id+"-t-"),[ad,at]=count(m.id+"-a-");
+    tD+=td;tT+=tt;aD+=ad;aT+=at;
+    const p=Math.round((td+ad)/(tt+at)*100);
+    document.getElementById("pct-"+m.id).textContent=p+"%";
+    document.getElementById("bar-"+m.id).style.width=p+"%";
+    document.getElementById("card-"+m.id).classList.toggle("done",p===100);
+  });
+  let pD=0,pT=0;
+  PROJECTS.forEach((_,i)=>{const [d,t]=count(`proj-${i}-`);pD+=d;pT+=t;const p=Math.round(d/t*100);
+    document.getElementById("pct-p"+i).textContent=p+"%";document.getElementById("bar-p"+i).style.width=p+"%";});
+  let iv=0;IV.forEach((q,i)=>{const v=Math.min(q[1],Math.max(0,+S["iv-"+i]||0));iv+=v;document.getElementById("ivbar-"+i).style.width=(v/q[1]*100)+"%"});
+  const [rD,rT]=count("ready-");
+  document.getElementById("sTopics").textContent=`${tD}/${tT}`;
+  document.getElementById("sAssign").textContent=`${aD}/${aT}`;
+  document.getElementById("sInterview").textContent=`${iv}/140`;
+  document.getElementById("ivTotal").textContent=`${iv} / 140`;
+  document.getElementById("sReady").textContent=`${rD}/${rT}`;
+  const overall=Math.round(((tD+aD+pD)/(tT+aT+pT)*0.6+iv/140*0.2+rD/rT*0.2)*100);
+  document.getElementById("overallBar").style.width=overall+"%";
+  document.getElementById("overallPct").textContent=overall+"%";
+}
+
+renderModules();renderOthers();update();
+try{(S.open||["m1"]).forEach(id=>document.getElementById("card-"+id)?.classList.add("open"))}catch(e){}
+
+document.addEventListener("change",e=>{
+  const k=e.target.dataset.k;
+  if(k){S[k]=e.target.checked;save();update();}
+  if(e.target.dataset.iv!==undefined){S["iv-"+e.target.dataset.iv]=+e.target.value;save();update();}
+});
+document.addEventListener("input",e=>{const n=e.target.dataset.note;if(n){S["note-"+n]=e.target.value;save();}});
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-toggle]");
+  if(t){const c=document.getElementById("card-"+t.dataset.toggle);c.classList.toggle("open");
+    S.open=[...document.querySelectorAll("#modules .card.open")].map(x=>x.id.slice(5));save();}
+  const tab=e.target.closest(".tab");
+  if(tab){document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));
+    tab.classList.add("active");document.getElementById(tab.dataset.tab).classList.add("active");}
+});
+const root=document.documentElement;
+if(S.theme)root.dataset.theme=S.theme;
+document.getElementById("themeBtn").onclick=()=>{
+  const dark=root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme=dark?"light":"dark";S.theme=root.dataset.theme;save();};
+document.getElementById("resetBtn").onclick=()=>{if(confirm("সব progress মুছে যাবে। নিশ্চিত?")){S={};save();location.reload();}};
+document.getElementById("exportBtn").onclick=()=>{
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));
+  a.download="phase1-progress-"+new Date().toISOString().slice(0,10)+".json";a.click();};
+document.getElementById("importBtn").onclick=()=>document.getElementById("importFile").click();
+document.getElementById("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{try{S=JSON.parse(t);save();location.reload();}catch(err){alert("Invalid file");}});};
+</script>
+</body>
+</html>
