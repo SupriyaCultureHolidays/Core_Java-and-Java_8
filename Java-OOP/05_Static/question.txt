@@ -13,3 +13,4 @@ Source: Java_Pdf/Java_Questions_List.txt
 **  7. What will happen if we declare don’t declare the main as static?   [Core Java - Level II → Q 4.1 | P-2 ]
 *   8. Can a static block throw an exception?   [Core Java - Level II → Q 26.1 | P-14 ]
 *   9. Can we print something on console without main method in java?   [Core Java - Level II → Q 26.5 | P-14 ]
+    

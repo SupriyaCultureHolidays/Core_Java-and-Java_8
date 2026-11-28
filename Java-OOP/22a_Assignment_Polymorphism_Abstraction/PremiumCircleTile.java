@@ -1,19 +1,18 @@
-public class PremiumCircleTile extends  CircleTile{
-    // protected double radius;
-    // static final double PI = 3.14;
+// ===== Task 3: final class =====
+// final class-ke keu extend korte pare na.
+// Try korle:  class SuperPremium extends PremiumCircleTile {}
+//   -> error: cannot inherit from final PremiumCircleTile
+public final class PremiumCircleTile extends CircleTile {
 
     PremiumCircleTile(String code, double radius) {
         super(code, radius);
-        System.out.println("CircleTile PI : " + super.PI);
     }
 
-    // @Override
-    // double area() {
-    //     return this.radius * this.radius * PI;
-    // }
-
-    // public double circumference() {
-    //     return this.radius * PI;
-    // }
-
+    // Premium tile-er dam 1.5 gun.
+    // super.price() = area() * 12.5, tar sathe 1.5 gun.
+    // area() ar circumference() CircleTile theke inherit hoy, abar likhte hoy na.
+    @Override
+    double price() {
+        return super.price() * 1.5;
+    }
 }

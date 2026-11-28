@@ -1,18 +1,16 @@
+// ===== Task 2: Subclass =====
 public class SquareTile extends Tile {
     protected double side;
 
     SquareTile(String code, double side) {
-        super(code);
+        super(code); // Tile-er constructor call
         this.side = side;
     }
 
     @Override
     double area() {
-        return this.side * this.side;
+        return side * side;
     }
 
-    @Override
-    public String toString() {
-        return getClass().getName();
-    }
+    // toString() ekhane lagbe na - Tile-er toString() getClass() diye nijei "SquareTile" dekhabe.
 }
