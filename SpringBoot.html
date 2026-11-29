@@ -617,6 +617,39 @@ a:focus-visible, button:focus-visible {
 
   .back-top { bottom: 1rem; right: 1rem; width: 36px; height: 36px; font-size: 0.9rem; }
 }
+
+/* ════════════════════════════════
+   INTERVIEW QUESTIONS BOX
+   ════════════════════════════════ */
+.iq-box {
+  background: var(--tag-bg);
+  border-left: 3px solid var(--navy-mid);
+  border-radius: 0 7px 7px 0;
+  padding: 1rem 1.2rem;
+  margin-top: 1.5rem;
+}
+.iq-title {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--navy-mid);
+  font-weight: 700;
+  margin-bottom: 0.6rem;
+}
+.iq-box ol { padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.55rem; margin: 0; }
+.iq-box li { font-size: 0.875rem; line-height: 1.5; }
+.iq-star { display: inline-block; min-width: 2.2rem; font-weight: 700; color: var(--orange); letter-spacing: 0.05em; }
+.iq-ref { font-size: 0.72rem; font-weight: 600; color: var(--navy-mid); background: rgba(25,42,64,0.08); padding: 0.05rem 0.4rem; border-radius: 4px; white-space: nowrap; }
+.iq-legend { font-size: 0.72rem; opacity: 0.75; margin-top: 0.7rem; }
+.iq-ans { margin-top: 0.3rem; }
+.iq-ans summary { cursor: pointer; font-size: 0.75rem; font-weight: 600; color: var(--orange); width: fit-content; }
+.iq-ans summary:hover { text-decoration: underline; }
+.iq-ans-body { margin-top: 0.4rem; padding: 0.6rem 0.8rem; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; font-size: 0.84rem; }
+.iq-ans-body p + p, .iq-ans-body p + ul, .iq-ans-body ul + p, .iq-ans-body pre, .iq-ans-body pre + p { margin-top: 0.45rem; }
+.iq-ans-body ul { padding-left: 1.1rem; }
+.iq-ans-body pre { background: var(--code-bg); color: var(--code-text); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; font-size: 0.78rem; white-space: pre; }
+.iq-ans-body pre code { background: none; color: inherit; padding: 0; }
+/* IQ-CSS-END */
 </style>
 </head>
 <body>
@@ -680,6 +713,23 @@ a:focus-visible, button:focus-visible {
       <li><a href="#sec-20"><span class="toc-num">20</span>Inversion of Control (IoC) — কন্ট্রোলের ফ্লো উল্টে যাওয়া</a></li>
       <li><a href="#sec-21"><span class="toc-num">21</span>Bean ও IoC Container — পরের লেকচারের প্রিভিউ</a></li>
     </ul>
+
+    <div class="toc-label">Lecture 05 — Spring Core: IoC Container ও Bean</div>
+    <ul class="toc" id="drawerToc5">
+      <li><a href="#sec-22"><span class="toc-num">22</span>রিক্যাপ ও প্রজেক্ট সেটআপ — শুধু spring-context dependency</a></li>
+      <li><a href="#sec-23"><span class="toc-num">23</span>Bean, IoC Container ও Java Reflection API (Class অবজেক্ট)</a></li>
+      <li><a href="#sec-24"><span class="toc-num">24</span>@Component, @Configuration, @ComponentScan ও ApplicationContext</a></li>
+      <li><a href="#sec-25"><span class="toc-num">25</span>@ComponentScan গভীরে — Sub-package ও "No qualifying bean" এরর</a></li>
+      <li><a href="#sec-26"><span class="toc-num">26</span>@Autowired — Constructor, Setter ও Field Injection</a></li>
+      <li><a href="#sec-27"><span class="toc-num">27</span>কেন Constructor Injection সবচেয়ে ভালো</a></li>
+      <li><a href="#sec-28"><span class="toc-num">28</span>ApplicationContext ভেতরে — ৭টি ধাপ ও BeanDefinition</a></li>
+      <li><a href="#sec-29"><span class="toc-num">29</span>Interface + একাধিক Implementation — "found 2" এরর</a></li>
+      <li><a href="#sec-30"><span class="toc-num">30</span>@Primary ও @Qualifier — কনফিউশন দূর করা</a></li>
+      <li><a href="#sec-31"><span class="toc-num">31</span>@Component কোথায় চলে না — User ও Third-party JAR</a></li>
+      <li><a href="#sec-32"><span class="toc-num">32</span>@Bean — অবজেক্ট আমরা বানাই, ম্যানেজ করে Spring</a></li>
+      <li><a href="#sec-33"><span class="toc-num">33</span>@Bean দিয়ে Dependency Wiring ও @Primary/@Qualifier</a></li>
+      <li><a href="#sec-34"><span class="toc-num">34</span>@Bean + @Component, AppConfig কেন, BeanFactory বনাম ApplicationContext</a></li>
+    </ul>
   </nav>
 </div>
 
@@ -689,7 +739,7 @@ a:focus-visible, button:focus-visible {
   <aside class="sidebar" role="navigation" aria-label="Table of contents">
     <div class="sidebar-brand">
       <div class="label">Spring Framework Full Course</div>
-      <h1>Lecture 1–4 বাংলা নোটস</h1>
+      <h1>Lecture 1–5 বাংলা নোটস</h1>
     </div>
 
     <div class="toc-label">Lecture 01 — Introduction</div>
@@ -728,6 +778,23 @@ a:focus-visible, button:focus-visible {
       <li><a href="#sec-20"><span class="toc-num">20</span>Inversion of Control (IoC) — কন্ট্রোলের ফ্লো উল্টে যাওয়া</a></li>
       <li><a href="#sec-21"><span class="toc-num">21</span>Bean ও IoC Container — পরের লেকচারের প্রিভিউ</a></li>
     </ul>
+
+    <div class="toc-label">Lecture 05 — Spring Core: IoC Container ও Bean</div>
+    <ul class="toc" id="sidebarToc5">
+      <li><a href="#sec-22"><span class="toc-num">22</span>রিক্যাপ ও প্রজেক্ট সেটআপ — শুধু spring-context dependency</a></li>
+      <li><a href="#sec-23"><span class="toc-num">23</span>Bean, IoC Container ও Java Reflection API (Class অবজেক্ট)</a></li>
+      <li><a href="#sec-24"><span class="toc-num">24</span>@Component, @Configuration, @ComponentScan ও ApplicationContext</a></li>
+      <li><a href="#sec-25"><span class="toc-num">25</span>@ComponentScan গভীরে — Sub-package ও "No qualifying bean" এরর</a></li>
+      <li><a href="#sec-26"><span class="toc-num">26</span>@Autowired — Constructor, Setter ও Field Injection</a></li>
+      <li><a href="#sec-27"><span class="toc-num">27</span>কেন Constructor Injection সবচেয়ে ভালো</a></li>
+      <li><a href="#sec-28"><span class="toc-num">28</span>ApplicationContext ভেতরে — ৭টি ধাপ ও BeanDefinition</a></li>
+      <li><a href="#sec-29"><span class="toc-num">29</span>Interface + একাধিক Implementation — "found 2" এরর</a></li>
+      <li><a href="#sec-30"><span class="toc-num">30</span>@Primary ও @Qualifier — কনফিউশন দূর করা</a></li>
+      <li><a href="#sec-31"><span class="toc-num">31</span>@Component কোথায় চলে না — User ও Third-party JAR</a></li>
+      <li><a href="#sec-32"><span class="toc-num">32</span>@Bean — অবজেক্ট আমরা বানাই, ম্যানেজ করে Spring</a></li>
+      <li><a href="#sec-33"><span class="toc-num">33</span>@Bean দিয়ে Dependency Wiring ও @Primary/@Qualifier</a></li>
+      <li><a href="#sec-34"><span class="toc-num">34</span>@Bean + @Component, AppConfig কেন, BeanFactory বনাম ApplicationContext</a></li>
+    </ul>
   </aside>
 
   <!-- ── Main content ── -->
@@ -735,14 +802,15 @@ a:focus-visible, button:focus-visible {
 
     <header class="page-header">
       <div class="eyebrow">Spring Framework Full Course (Coder Army) — বাংলা নোটস</div>
-      <h2>Lecture 01–04 : Spring পরিচিতি থেকে Dependency Injection ও IoC পর্যন্ত</h2>
-      <p>Client-Server আর্কিটেকচার ও HTTP থেকে শুরু করে Servlet, Spring Framework কেন এলো — তারপর হাতে-কলমে প্রথম Spring Boot অ্যাপ্লিকেশন বানানো, Maven-এর গভীর আলোচনা (pom.xml, dependency, repository, build lifecycle), এবং সবশেষে প্লেইন Java দিয়ে Dependency Injection ও Inversion of Control-এর মূল ধারণা — কনসেপ্ট ব্যাখ্যা, বাস্তব code উদাহরণ এবং অনুশীলন প্রশ্ন সহ।</p>
+      <h2>Lecture 01–05 : Spring পরিচিতি থেকে Spring Core (IoC Container ও Bean) পর্যন্ত</h2>
+      <p>Client-Server আর্কিটেকচার ও HTTP থেকে শুরু করে Servlet, Spring Framework কেন এলো — তারপর হাতে-কলমে প্রথম Spring Boot অ্যাপ্লিকেশন বানানো, Maven-এর গভীর আলোচনা (pom.xml, dependency, repository, build lifecycle), এবং সবশেষে প্লেইন Java দিয়ে Dependency Injection ও Inversion of Control-এর মূল ধারণা, এবং তারপর Spring Core দিয়ে সেটার বাস্তবায়ন (ApplicationContext, @Component, @Autowired, @Primary/@Qualifier, @Bean) — কনসেপ্ট ব্যাখ্যা, বাস্তব code উদাহরণ এবং অনুশীলন প্রশ্ন সহ।</p>
       <div class="tag-row">
         <span class="tag">HTTP ও Servlet</span>
         <span class="tag">প্রথম Spring Boot App</span>
         <span class="tag">Maven Deep-Dive</span>
         <span class="tag">DI ও IoC (Spring ছাড়া)</span>
-        <span class="tag">৪টি লেকচার · ২১টি বিষয়</span>
+        <span class="tag">Spring Core: IoC ও Bean</span>
+        <span class="tag">৫টি লেকচার · ৩৪টি বিষয়</span>
       </div>
     </header>
 
@@ -894,6 +962,30 @@ Client ◄──HTTP Response── Tomcat (Servlet Container) ◄──HttpServ
       <li>Spring Boot, Spring MVC-কে replace করেনি কেন? এবং Spring Data JPA → Hibernate → JDBC — এই চেইনটা নিজের ভাষায় ব্যাখ্যা করো।</li>
     </ol>
   </div>
+      <!-- IQ:START -->
+      <div class="iq-box">
+        <div class="iq-title">Interview Questions</div>
+        <ol>
+          <li><span class="iq-star">***</span>Difference between Spring and Spring Boot? <span class="iq-ref">[Spring Framework → Q 4]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>Spring is a framework that helps build Java applications with many tools for different tasks. Spring Boot makes using Spring easier by providing ready-made setups, reducing the need for a lot of extra code. It includes an embedded server, so we can quickly start and run applications, making development faster and simpler.</p></div></details></li>
+          <li><span class="iq-star">**</span>What is Spring? <span class="iq-ref">[Spring Framework → Q 1]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>Spring is a Java framework that helps in building enterprise applications. It is a powerful toolkit for making software using Java. It's like having a set of tools that help developers build programs more easily. With Spring, tasks like connecting to databases or managing different parts of a program become simpler. It's a big help for developers because it takes care of many technical details, allowing them to focus on creating great software. It provides support for dependency injection, aspect-oriented programming, and various other features.</p></div></details></li>
+          <li><span class="iq-star">**</span>What is Spring Boot? <span class="iq-ref">[Spring Boot → Q 1]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>Spring Boot is a powerful framework that streamlines the development, testing, and deployment of Spring applications. It eliminates boilerplate code and offers automatic configuration features to ease the setup and integration of various development tools. It is Ideal for microservices, Spring Boot supports embedded servers, providing a ready-to-go environment that simplifies deployment processes and improves productivity.</p></div></details></li>
+          <li><span class="iq-star">**</span>Why do we prefer Spring Boot over Spring? <span class="iq-ref">[Spring Boot → Q 5]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>Spring Boot is preferred over traditional Spring because it requires less manual configuration and setup, offers production-ready features out of the box like embedded servers and metrics, and simplifies dependency management. This makes it easier and faster to create new applications and microservices, reducing the learning curve and development time.</p></div></details></li>
+          <li><span class="iq-star">*</span>What are the advantages of the Spring framework? <span class="iq-ref">[Spring Framework → Q 2]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>The Spring framework has many benefits. It helps manage objects in a program, making the code simpler and easier to write. It supports transactions, which helps in managing database operations smoothly. It also integrates well with other technologies and makes testing easier. With tools like Spring Boot and Spring Cloud, developers can quickly create, deploy, and maintain scalable and reliable applications.</p></div></details></li>
+          <li><span class="iq-star">*</span>What are the modules of the Spring framework? <span class="iq-ref">[Spring Framework → Q 3]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>The Spring framework has many modules, such as Core for managing objects, AOP for adding extra features, Data Access for working with databases, Web for creating web applications, Security for handling security, and Test for making testing easier. There are also modules for messaging, transactions, and cloud support. Each module helps developers build strong and easy-to-maintain applications.</p></div></details></li>
+          <li><span class="iq-star">*</span>What are the Features of Spring Boot? <span class="iq-ref">[Spring Boot → Q 2]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>Key features of Spring Boot contain auto-configuration, which automatically sets up application components based on the libraries present; embedded servers like Tomcat and Jetty to ease deployment; a wide array of starter kits that bundle dependencies for specific functionalities; a complete monitoring with Spring Boot Actuator; and extensive support for cloud environments, simplifying the deployment of cloud-native applications.</p></div></details></li>
+          <li><span class="iq-star">*</span>What are the advantages of using Spring Boot? <span class="iq-ref">[Spring Boot → Q 3]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>Spring Boot makes Java application development easier by providing a ready-made framework with built-in servers, so we don't have to set up everything from scratch. It reduces the amount of code we need to write, boosts productivity with automatic configurations, and works well with other Spring projects. It also supports creating microservices, has strong security features, and helps with monitoring and managing our applications efficiently.</p></div></details></li>
+        </ol>
+        <div class="iq-legend">*** = সবচেয়ে বেশি জিজ্ঞেস করা হয় · উৎস: Java_Backend_Developer.pdf</div>
+      </div>
+      <!-- IQ:END -->
 </section>
 
     <div class="lecture-divider"><span class="badge">Lecture 02 — প্রথম Spring Boot Application</span><span class="line"></span></div>
@@ -972,6 +1064,26 @@ public class DemoApplication {
   </ul>
 
   <div class="insight"><strong>খেয়াল রাখো:</strong> এই পর্যায়ে একটাও লাইন business logic লেখা হয়নি — শুধু কনফিগারেশন/স্ট্রাকচার রেডি হয়েছে, সেটাই Spring Boot অটোমেটিক করে দেয়।</div>
+      <!-- IQ:START -->
+      <div class="iq-box">
+        <div class="iq-title">Interview Questions</div>
+        <ol>
+          <li><span class="iq-star">***</span>What does the <code>@SpringBootApplication</code> annotation do internally? <span class="iq-ref">[Spring Boot → Q 9]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>The <code>@SpringBootApplication</code> annotation is a convenience annotation that combines <code>@Configuration</code>, <code>@EnableAutoConfiguration</code>, and <code>@ComponentScan</code>. This triggers Spring's auto-configuration mechanism to automatically configure the application based on its included dependencies, scans for Spring components, and sets up configuration classes.</p></div></details></li>
+          <li><span class="iq-star">**</span>What is Spring Initializr? <span class="iq-ref">[Spring Boot → Q 10]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>Spring Initializr is a website that helps us to start a new Spring Boot project quickly. We choose our project settings, like dependencies and configurations, using an easy interface. Then, it creates a ready-to-use project that we can download or import into our development tool, making it faster and easier to get started.</p></div></details></li>
+          <li><span class="iq-star">**</span>What are the Spring Boot Starter Dependencies? <span class="iq-ref">[Spring Boot → Q 7]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>Spring Boot Starter dependencies are pre-made packages that help us easily add specific features to our Spring Boot application. For example, spring-boot-starter-web helps build web apps, spring-boot-starter-data-jpa helps with databases, and spring-boot-starter-security adds security features. These starters save time by automatically including the necessary libraries and settings for us.</p></div></details></li>
+          <li><span class="iq-star">*</span>How does a Spring application get started? <span class="iq-ref">[Spring Boot → Q 8]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>A Spring application typically starts by initializing a Spring ApplicationContext, which manages the beans and dependencies. In Spring Boot, this is often triggered by calling <code>SpringApplication.run()</code> in the main method, which sets up the default configuration and starts the embedded server if necessary.</p></div></details></li>
+          <li><span class="iq-star">*</span>Define the Key Components of Spring Boot. <span class="iq-ref">[Spring Boot → Q 4]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>The key components of Spring Boot are: Spring Boot Starter Kits that bundle dependencies for specific features; Spring Boot AutoConfiguration that automatically configures our application based on included dependencies; Spring Boot CLI for developing and testing Spring Boot apps from the command line; and Spring Boot Actuator, which provides production-ready features like health checks and metrics.</p></div></details></li>
+          <li><span class="iq-star">*</span>Explain the internal working of Spring Boot. <span class="iq-ref">[Spring Boot → Q 6]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>Spring Boot works by automatically setting up default configurations based on the tools our project uses. It includes built-in servers like Tomcat to run our applications. Special starter packages make it easy to connect with other technologies. We can customize settings with simple annotations and properties files. The Spring Application class starts the app, and Spring Boot Actuator offers tools for monitoring and managing it.</p></div></details></li>
+        </ol>
+        <div class="iq-legend">*** = সবচেয়ে বেশি জিজ্ঞেস করা হয় · উৎস: Java_Backend_Developer.pdf</div>
+      </div>
+      <!-- IQ:END -->
 </section>
 
 <section class="section" id="sec-7">
@@ -1022,6 +1134,22 @@ public class HelloController {
   </ul>
 
   <div class="insight"><strong>খেয়াল রাখো:</strong> <code>@RestController</code>/<code>@GetMapping</code>-এর internals এখনো শেখানো হয়নি — এই লেকচারের উদ্দেশ্য শুধু দেখানো Spring Boot দিয়ে কত দ্রুত working endpoint বানানো যায়।</div>
+      <!-- IQ:START -->
+      <div class="iq-box">
+        <div class="iq-title">Interview Questions</div>
+        <ol>
+          <li><span class="iq-star">***</span>Explain <code>@RestController</code> annotation in Spring Boot. <span class="iq-ref">[Spring Boot → Q 24]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>The <code>@RestController</code> annotation in Spring Boot is used to create RESTful web controllers. This annotation is a convenience annotation that combines <code>@Controller</code> and <code>@ResponseBody</code>, which means the data returned by each method will be written directly into the response body as JSON or XML, rather than through view resolution.</p></div></details></li>
+          <li><span class="iq-star">***</span>Difference between <code>@Controller</code> and <code>@RestController</code>? <span class="iq-ref">[Spring Boot → Q 25]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>The key difference is that <code>@Controller</code> is used to mark classes as Spring MVC Controller and typically return a view. <code>@RestController</code> combines <code>@Controller</code> and <code>@ResponseBody</code>, indicating that all methods assume <code>@ResponseBody</code> by default, returning data instead of a view.</p></div></details></li>
+          <li><span class="iq-star">**</span>What is the difference between RequestMapping and GetMapping? <span class="iq-ref">[Spring Boot → Q 26]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p><code>@RequestMapping</code> is a general annotation that can be used for routing any HTTP method requests (like GET, POST, etc.), requiring explicit specification of the method. <code>@GetMapping</code> is a specialized version of <code>@RequestMapping</code> that is designed specifically for HTTP GET requests, making the code more readable and concise.</p></div></details></li>
+          <li><span class="iq-star">*</span>How do you create REST APIs? <span class="iq-ref">[Spring Boot → Q 48]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>To create REST APIs in Spring Boot, I annotate my class with <code>@RestController</code> and define methods with <code>@GetMapping</code>, <code>@PostMapping</code>, <code>@PutMapping</code>, or <code>@DeleteMapping</code> to handle HTTP requests. I Use <code>@RequestBody</code> for input data and <code>@PathVariable</code> or <code>@RequestParam</code> for URL parameters. I Implement service logic and return responses as Java objects, which Spring Boot automatically converts to JSON. This setup handles API endpoints for CRUD operations.</p></div></details></li>
+        </ol>
+        <div class="iq-legend">*** = সবচেয়ে বেশি জিজ্ঞেস করা হয় · উৎস: Java_Backend_Developer.pdf</div>
+      </div>
+      <!-- IQ:END -->
 </section>
 
 <section class="section" id="sec-8">
@@ -1058,6 +1186,22 @@ server.port=9090</code></pre>
       <li>@RestController আর @GetMapping ছাড়া শুধু main মেথড থেকে manual-ভাবে controller-এর মেথড কল করলে কেন সেটা ব্রাউজার থেকে অ্যাক্সেস করা যায় না — এই পার্থক্যটা লিখে ব্যাখ্যা করো।</li>
     </ol>
   </div>
+      <!-- IQ:START -->
+      <div class="iq-box">
+        <div class="iq-title">Interview Questions</div>
+        <ol>
+          <li><span class="iq-star">**</span>What is the default port of Tomcat in Spring Boot? <span class="iq-ref">[Spring Boot → Q 19]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>The default port for Tomcat in Spring Boot is 8080. This means when a Spring Boot application with an embedded Tomcat server is run, it will, by default, listen for HTTP requests on port 8080 unless configured otherwise.</p></div></details></li>
+          <li><span class="iq-star">**</span>Is it possible to change the port of the embedded Tomcat server in Spring Boot? <span class="iq-ref">[Spring Boot → Q 17]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>Yes, we can change the default port of the embedded Tomcat server in Spring Boot. This can be done by setting the server.port property in the application.properties or application.yml file to the desired port number.</p></div></details></li>
+          <li><span class="iq-star">*</span>What all servers are provided by springboot and which one is default? <span class="iq-ref">[Spring Boot → Q 55]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>Spring Boot provides several embedded servers, including Tomcat, Jetty, and Undertow. By default, Spring Boot uses Tomcat as the embedded server unless another server is specified.</p></div></details></li>
+          <li><span class="iq-star">*</span>Describe the flow of HTTPS requests through a Spring Boot application. <span class="iq-ref">[Spring Boot → Q 23]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>In a Spring Boot application, HTTPS requests first pass through the embedded server's security layer, which manages SSL/TLS encryption. Then, the requests are routed to appropriate controllers based on URL mappings. Controllers process the requests, possibly invoking services for business logic, and return responses, which are then encrypted by the SSL/TLS layer before being sent back to the client.</p></div></details></li>
+        </ol>
+        <div class="iq-legend">*** = সবচেয়ে বেশি জিজ্ঞেস করা হয় · উৎস: Java_Backend_Developer.pdf</div>
+      </div>
+      <!-- IQ:END -->
 </section>
 
     <div class="lecture-divider"><span class="badge">Lecture 03 — Maven Deep-Dive</span><span class="line"></span></div>
@@ -1116,6 +1260,16 @@ server.port=9090</code></pre>
     </table>
   </div>
   <p><strong>Build system</strong> = কোড কীভাবে বিল্ড/কম্পাইল/প্যাকেজ হবে, dependency কীভাবে আসবে — সেই নিয়মকানুন। টিমে একই build system থাকলে কনসিসটেন্সি বজায় থাকে।</p>
+      <!-- IQ:START -->
+      <div class="iq-box">
+        <div class="iq-title">Interview Questions</div>
+        <ol>
+          <li><span class="iq-star">**</span>What is Maven and what problem does it solve? <span class="iq-ref">[Maven → Q 1]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>Maven is a build automation tool used primarily for Java projects. It simplifies and standardizes the build process, manages dependencies, and provides project structure conventions.</p></div></details></li>
+        </ol>
+        <div class="iq-legend">*** = সবচেয়ে বেশি জিজ্ঞেস করা হয় · উৎস: Java_Backend_Developer.pdf</div>
+      </div>
+      <!-- IQ:END -->
 </section>
 
 <section class="section" id="sec-11">
@@ -1217,6 +1371,18 @@ server.port=9090</code></pre>
   </ul>
 
   <div class="insight"><strong>খেয়াল রাখো:</strong> pom.xml-এও ইনহেরিটেন্স আছে — কিছু উল্লেখ না করলে ডিফল্ট parent <strong>Super POM</strong> (জাভায় কোনো ক্লাস extend না করলে বাই ডিফল্ট Object inherit করার মতো)। নিজের pom + সব parent মিলিয়ে যে pom Maven আসলে ব্যবহার করে, সেটা <strong>Effective POM</strong> (IntelliJ-এ <em>Show Effective POM</em>)। Spring Boot প্রোজেক্টে parent <code>spring-boot-starter-parent</code>, যার নিজস্ব chain শেষে Super POM-এ পৌঁছায়।</div>
+      <!-- IQ:START -->
+      <div class="iq-box">
+        <div class="iq-title">Interview Questions</div>
+        <ol>
+          <li><span class="iq-star">***</span>What is a POM file in Maven? <span class="iq-ref">[Maven → Q 2]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>POM (Project Object Model) is an XML file that contains project information and configuration details required by Maven for building the project. It includes dependencies, plugins, and other settings.</p></div></details></li>
+          <li><span class="iq-star">**</span>Explain the purpose of the pom.xml file in a Maven project. <span class="iq-ref">[Spring Boot → Q 42]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>The pom.xml file in a Maven project is like a recipe that tells Maven how to build and manage the project. It lists the ingredients (dependencies like libraries and tools) and instructions (like where files are and how to put everything together). This helps Maven automatically handle tasks like building the project and adding the right libraries, making developers' work easier.</p></div></details></li>
+        </ol>
+        <div class="iq-legend">*** = সবচেয়ে বেশি জিজ্ঞেস করা হয় · উৎস: Java_Backend_Developer.pdf</div>
+      </div>
+      <!-- IQ:END -->
 </section>
 
 <section class="section" id="sec-13">
@@ -1247,6 +1413,20 @@ server.port=9090</code></pre>
     </table>
   </div>
   <p>➜ ম্যানুয়ালি করলে যা সময়সাপেক্ষ, তা এখানে dependency-র নাম বসিয়ে সেকেন্ডে হয়ে যায় — এটাই Maven-এর সবচেয়ে বড় সুবিধা।</p>
+      <!-- IQ:START -->
+      <div class="iq-box">
+        <div class="iq-title">Interview Questions</div>
+        <ol>
+          <li><span class="iq-star">**</span>How do you manage dependencies in a Maven project? <span class="iq-ref">[Maven → Q 10]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>In a Maven project, manage dependencies by listing them in the pom.xml file under the &lt;dependencies&gt; tag. Maven automatically downloads these from repositories and integrates them into your project.</p></div></details></li>
+          <li><span class="iq-star">*</span>What is the difference between compile and runtime dependencies in Maven? <span class="iq-ref">[Maven → Q 3]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>Compile dependencies are required for compiling the code, while runtime dependencies are only needed during execution. Maven manages these dependencies differently based on their scope.</p></div></details></li>
+          <li><span class="iq-star">*</span>How do you exclude dependencies in Maven? <span class="iq-ref">[Maven → Q 6]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>You can exclude dependencies using the &lt;exclusions&gt; element within the &lt;dependency&gt; tag in the POM file. This allows you to exclude specific transitive dependencies that you don't need.</p></div></details></li>
+        </ol>
+        <div class="iq-legend">*** = সবচেয়ে বেশি জিজ্ঞেস করা হয় · উৎস: Java_Backend_Developer.pdf</div>
+      </div>
+      <!-- IQ:END -->
 </section>
 
 <section class="section" id="sec-14">
@@ -1288,6 +1468,16 @@ server.port=9090</code></pre>
 └── com/mysql/mysql-connector-j/9.5.0/
     └── mysql-connector-j-9.5.0.jar</code></pre>
   </div>
+      <!-- IQ:START -->
+      <div class="iq-box">
+        <div class="iq-title">Interview Questions</div>
+        <ol>
+          <li><span class="iq-star">**</span>What is a Maven Repository? <span class="iq-ref">[Maven → Q 5]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>A Maven repository is a directory where all project jars, library jar, plugins, or any other project-specific artifacts are stored and can be easily used by Maven.</p></div></details></li>
+        </ol>
+        <div class="iq-legend">*** = সবচেয়ে বেশি জিজ্ঞেস করা হয় · উৎস: Java_Backend_Developer.pdf</div>
+      </div>
+      <!-- IQ:END -->
 </section>
 
 <section class="section" id="sec-15">
@@ -1340,6 +1530,24 @@ mvn clean install</code></pre>
       <li>যদি <code>mvn clean install</code> কমান্ড চালানো হয়, তাহলে ঠিক কোন কোন ফেজ কোন ক্রমে ঘটবে? প্রতিটার সংক্ষিপ্ত কাজ লেখো।</li>
     </ol>
   </div>
+      <!-- IQ:START -->
+      <div class="iq-box">
+        <div class="iq-title">Interview Questions</div>
+        <ol>
+          <li><span class="iq-star">***</span>Explain the Maven Lifecycle Phases. <span class="iq-ref">[Maven → Q 4]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>Maven has three built-in lifecycle phases: clean, default (or build), and site. Each phase is made up of a sequence of stages (or goals), which are executed in a specific order.</p></div></details></li>
+          <li><span class="iq-star">**</span>Explain Maven Life Cycle? <span class="iq-ref">[Maven → Q 11]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>Maven's life cycle includes phases like compile, test, and deploy, which handle project building in a sequential manner. Each phase performs specific build tasks, such as compiling code, running tests, and packaging the compiled code into distributable formats like JARs or WARs.</p></div></details></li>
+          <li><span class="iq-star">**</span>What is the difference between mvn clean and mvn install? <span class="iq-ref">[Maven → Q 9]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>The difference between mvn clean and mvn install is that mvn clean removes files generated in the previous builds, cleaning the project, while mvn install compiles the project code and installs the built package into the local repository, making it available for other projects.</p></div></details></li>
+          <li><span class="iq-star">*</span>How do you run a Maven build? <span class="iq-ref">[Maven → Q 8]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>To run a Maven build, open your command line, navigate to the directory containing your project's pom.xml file, and type mvn package to build the project.</p></div></details></li>
+          <li><span class="iq-star">*</span>How can we optimize a Maven build for a large project? <span class="iq-ref">[Maven → Q 7]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>To optimize a Maven build for a large project, use dependency management, configure Maven to skip unnecessary tasks, use parallel builds, and leverage a local repository manager for faster artifact retrieval.</p></div></details></li>
+        </ol>
+        <div class="iq-legend">*** = সবচেয়ে বেশি জিজ্ঞেস করা হয় · উৎস: Java_Backend_Developer.pdf</div>
+      </div>
+      <!-- IQ:END -->
 </section>
 
     <div class="lecture-divider"><span class="badge">Lecture 04 — Dependency Injection ও Inversion of Control (Spring ছাড়া)</span><span class="line"></span></div>
@@ -1573,6 +1781,16 @@ Injection-এর পরে:
     <li>কন্ট্রোল <em>inside</em> থেকে <em>outside</em>-এ সরে যাওয়াকেই বলে <strong>Inversion of Control</strong>।</li>
   </ul>
   <div class="insight"><strong>খেয়াল রাখো:</strong> IoC একটা principle ("dependency-র সিদ্ধান্ত ক্লাসের বাইরে থাকা উচিত"), Dependency Injection সেই principle অর্জনের concrete টেকনিক।</div>
+      <!-- IQ:START -->
+      <div class="iq-box">
+        <div class="iq-title">Interview Questions</div>
+        <ol>
+          <li><span class="iq-star">***</span>What is IOC and DI? <span class="iq-ref">[Spring Framework → Q 6]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>Inversion of Control (IoC) is a concept where the framework or container takes control of the flow of a program. Dependency Injection (DI) is a way to implement IoC, where the necessary objects are provided to a class instead of the class creating them itself. This makes the code easier to manage, test, and change.</p></div></details></li>
+        </ol>
+        <div class="iq-legend">*** = সবচেয়ে বেশি জিজ্ঞেস করা হয় · উৎস: Java_Backend_Developer.pdf</div>
+      </div>
+      <!-- IQ:END -->
 </section>
 
 <section class="section" id="sec-21">
@@ -1604,6 +1822,811 @@ Injection-এর পরে:
       <li>Constructor Injection আর Setter Injection-এর মধ্যে পার্থক্য কী? Bean এবং IoC Container বলতে ঠিক কী বোঝানো হচ্ছে, তা এক-দুই বাক্যে লেখো।</li>
     </ol>
   </div>
+</section>
+
+
+    <div class="lecture-divider"><span class="badge">Lecture 05 — Spring Core: IoC Container, Bean, @Component ও @Bean</span><span class="line"></span></div>
+
+<section class="section" id="sec-22">
+  <div class="section-header">
+    <span class="sec-num">22</span>
+    <h2>রিক্যাপ ও প্রজেক্ট সেটআপ — শুধু spring-context dependency</h2>
+  </div>
+  <p>গত লেকচারে DI ও IoC দেখেছিলাম <strong>Spring ছাড়া</strong>, একটা principle হিসেবে। এই লেকচারে দেখব <strong>Spring Core</strong> সেটা কীভাবে বাস্তবায়ন করে — IoC Container কী, Bean কী। পুরো Spring Framework দাঁড়িয়ে আছে Spring Core-এর ওপর, তাই এই লেকচারটা খুব গুরুত্বপূর্ণ।</p>
+  <ul class="order-list">
+    <li>নতুন খালি Maven প্রজেক্ট — নাম <code>SpringCoreDemo</code>, JDK 23, groupId <code>in.coderarmy</code>। <code>pom.xml</code> শুরুতে একদম খালি।</li>
+    <li>এবার উদাহরণ <strong>Notification</strong>-এর বদলে <strong>Payment</strong> — একটা e-commerce সাইট, যেখানে order place করার আগে payment করতে হবে।</li>
+  </ul>
+  <p>প্রথমে আগের লেকচারের মতোই — <code>Main</code> নিজের হাতে dependency inject করছে (Constructor Injection):</p>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>ম্যানুয়াল DI — রিক্যাপ</div>
+    <pre><code>public class PaymentService {
+    public void pay() {
+        System.out.println("Payment done");
+    }
+}
+
+public class OrderService {
+    private PaymentService paymentService;
+
+    <span class="comment">// dependency বাইরে থেকে আসছে — নিজে new করছে না</span>
+    public OrderService(PaymentService paymentService) {
+        this.paymentService = paymentService;
+    }
+
+    public void placeOrder() {
+        paymentService.pay();
+        System.out.println("Order placed");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        PaymentService service = new PaymentService();   <span class="comment">// ১. dependency বানানো</span>
+        OrderService order = new OrderService(service);  <span class="comment">// ২. inject করা (wiring)</span>
+        order.placeOrder();
+    }
+}
+<span class="comment">// Output: Payment done → Order placed</span></code></pre>
+  </div>
+  <ul class="order-list">
+    <li><code>OrderService</code>-এর ভেতরে <code>new PaymentService()</code> লিখলে <strong>Single Responsibility Principle</strong> ভাঙে — OrderService-এর কাজ শুধু order হ্যান্ডেল করা, payment অবজেক্ট বানানো নয়।</li>
+    <li>এখানে create + wire দুটো কাজই করছে <code>Main</code>। লক্ষ্য — এই কাজটা Spring-এর <strong>IoC Container</strong> নিজে করবে: অবজেক্ট বানাবে, তারপর OrderService-এ PaymentService wire করে দেবে।</li>
+  </ul>
+
+  <p><strong>কোন dependency লাগবে?</strong></p>
+  <ul class="order-list">
+    <li><strong>Spring Boot?</strong> না — Boot তো শুধু auto-configuration সহজ করার জন্য।</li>
+    <li><strong>Spring MVC?</strong> না — আমরা web app নয়, console app বানাচ্ছি।</li>
+    <li>লাগবে শুধু <strong><code>spring-context</code></strong> — Spring Core-এর বেসিক জিনিস, অর্থাৎ IoC Container, যে অবজেক্ট ম্যানেজ করবে।</li>
+  </ul>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>pom.xml (আসল কোড)</div>
+    <pre><code>&lt;dependencies&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-context&lt;/artifactId&gt;
+        &lt;version&gt;7.0.7&lt;/version&gt;
+        &lt;scope&gt;compile&lt;/scope&gt;
+    &lt;/dependency&gt;
+&lt;/dependencies&gt;</code></pre>
+  </div>
+  <ul class="order-list">
+    <li><code>mvnrepository.com</code> থেকে <code>spring-context</code> খুঁজে কপি করে <code>pom.xml</code>-এ পেস্ট → Maven <strong>reload</strong> না করলে ডাউনলোড হবে না।</li>
+    <li>পুরো সিরিজ <strong>Spring Boot 4</strong> দিয়ে, যেটা <strong>Spring 7</strong>-এর সাথে compatible — তাই 7.x ভার্সন।</li>
+    <li>একদম লেটেস্ট না নিয়ে একটু পুরনো (second latest) নেওয়া ভালো প্র্যাকটিস — নতুন রিলিজে vulnerability থাকতে পারে।</li>
+    <li>Reload করলে শুধু spring-context না, সাথে <code>spring-core</code>, <code>spring-beans</code>, <code>spring-aop</code>, <code>spring-expression</code>, micrometer, commons-logging ইত্যাদিও আসে — এগুলো <strong>transitive dependency</strong> (Maven প্যানেল → Dependencies-এ দেখা যায়)।</li>
+  </ul>
+</section>
+
+<section class="section" id="sec-23">
+  <div class="section-header">
+    <span class="sec-num">23</span>
+    <h2>Bean, IoC Container ও Java Reflection API (Class অবজেক্ট)</h2>
+  </div>
+  <ul class="order-list">
+    <li><strong>IoC Container</strong> অবজেক্ট <strong>ম্যানেজ</strong> করে — মানে অবজেক্ট তৈরি করে, তাদের মধ্যে dependency wire/inject করে, এবং তাদের পুরো <strong>lifecycle</strong>-এর দায়িত্ব নেয়।</li>
+    <li>IoC Container যে অবজেক্টগুলো ম্যানেজ করে, Spring সেগুলোকে বলে <strong>Bean</strong>।</li>
+    <li><strong>প্রতিটা Bean একটা অবজেক্ট, কিন্তু প্রতিটা অবজেক্ট Bean নয়</strong> — যেটা আমরা নিজে <code>new</code> দিয়ে হ্যান্ডেল করি সেটা Bean না; যেটা Spring হ্যান্ডেল করে সেটাই Bean।</li>
+  </ul>
+  <p>Spring-কে Bean ম্যানেজ করতে বলার দুটো উপায় —</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>পদ্ধতি</th><th>কোথায় দেখা যায়</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Annotation-based</strong> configuration</td><td>আধুনিক কোড — এই লেকচারে এটাই</td></tr>
+        <tr><td><strong>XML-based</strong> configuration</td><td>পুরনো / legacy কোড — পরের লেকচারে</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><strong>Reflection API — কেন জানা দরকার?</strong> Spring নিজে থেকে কোনো ক্লাসের অবজেক্ট বানাতে ও ম্যানেজ করতে চাইলে তার কাছে সেই ক্লাসের <strong>metadata</strong> থাকতে হবে। সেই metadata আসে <strong>Reflection API</strong> থেকে — পুরো Spring জুড়ে এটা ব্যবহার হয়।</p>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>Class অবজেক্ট — শুধু বোঝার জন্য উদাহরণ</div>
+    <pre><code>class Student {
+    String name;
+    int age;
+
+    public Student() { }
+
+    public void getAttendance() { }
+    public void print() { }
+}
+
+<span class="comment">// সাধারণ অবজেক্ট — s1 একটা reference variable, যে Student অবজেক্টকে point করছে</span>
+Student s1 = new Student();
+
+<span class="comment">// Class&lt;Student&gt; — এটা Student-এর অবজেক্ট নয়, Student ক্লাসের metadata</span>
+Class&lt;Student&gt; c1 = Student.class;</code></pre>
+  </div>
+  <ul class="order-list">
+    <li>Java-তে যেমন <code>Object</code> নামে একটা ক্লাস আছে, তেমনি <strong><code>Class</code></strong> নামেও একটা স্পেশাল ক্লাস আছে (ভেতরে generics ব্যবহার করে — <code>Class&lt;Student&gt;</code>)।</li>
+    <li><code>c1.name</code> / <code>c1.age</code> করা যায় না — <code>c1</code> Student-এর অবজেক্ট না, একটা <strong>blueprint-এর বিবরণ</strong>।</li>
+    <li><code>c1</code> যা metadata রাখে: ক্লাসের নাম (<code>Student</code>), কোন কোন field ও তাদের data type (<code>name</code>, <code>age</code>), কয়টা constructor, কোন কোন method (<code>getAttendance</code>, <code>print</code>), কোনটা private/public, এমনকি ক্লাসে কোন কোন <strong>annotation</strong> লাগানো আছে।</li>
+  </ul>
+  <div class="insight"><strong>খেয়াল রাখো:</strong> এই লেকচারে যেখানেই <code>AppConfig.class</code> বা <code>OrderService.class</code> পাস করা দেখবে — সেখানে আসলে ক্লাসের <strong>metadata (reflection)</strong> পাস হচ্ছে, অবজেক্ট নয়। Spring এই metadata পড়েই annotation খুঁজে পায় ও অবজেক্ট বানায়।</div>
+      <!-- IQ:START -->
+      <div class="iq-box">
+        <div class="iq-title">Interview Questions</div>
+        <ol>
+          <li><span class="iq-star">***</span>What Is a Spring Bean? <span class="iq-ref">[Spring Framework → Q 5]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>A Spring Bean is an object that is created and managed by the Spring framework. It is a key part of a Spring application, and the framework handles the creation and setup of these objects. Beans allow our application components to work together easily, making our code simpler to manage and test.</p></div></details></li>
+          <li><span class="iq-star">*</span>What is a Spring Bean? <span class="iq-ref">[Spring Boot → Q 11]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>A Spring Bean is an object managed by the Spring framework. The framework creates, configures, and connects these beans for us, making it easier to manage dependencies and the lifecycle of objects. Beans can be set up using simple annotations or XML files, helping us build our application in a more organized and flexible way.</p></div></details></li>
+        </ol>
+        <div class="iq-legend">*** = সবচেয়ে বেশি জিজ্ঞেস করা হয় · উৎস: Java_Backend_Developer.pdf</div>
+      </div>
+      <!-- IQ:END -->
+</section>
+
+<section class="section" id="sec-24">
+  <div class="section-header">
+    <span class="sec-num">24</span>
+    <h2>@Component, @Configuration, @ComponentScan ও ApplicationContext — প্রথম Spring-managed Bean</h2>
+  </div>
+  <p>প্রথম কাজ — Spring-কে জানানো <strong>কোন কোন ক্লাস</strong> সে ম্যানেজ করবে। এর জন্য ক্লাসের ওপর <strong><code>@Component</code></strong> লাগাই। এটা একটা <strong>marker</strong> — "এই ক্লাসের অবজেক্ট (Bean) তুমি বানাও ও ম্যানেজ করো"।</p>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>OrderService.java ও PaymentService.java</div>
+    <pre><code>import org.springframework.stereotype.Component;
+
+@Component
+public class OrderService {
+    public void placeOrder() {
+        System.out.println("Order placed");
+    }
+}
+
+@Component
+public class PaymentService {
+    public void pay() {
+        System.out.println("Payment done");
+    }
+}</code></pre>
+  </div>
+  <p>এরপর <strong>IoC Container চালু</strong> করতে হবে। Spring-এ IoC Container-কে বলে <strong><code>ApplicationContext</code></strong> — এটা একটা <strong>interface</strong>, তাই <code>new ApplicationContext()</code> করা যায় না; একটা implementation লাগে। Annotation-based config-এর জন্য implementation হলো <strong><code>AnnotationConfigApplicationContext</code></strong>।</p>
+  <p>কিন্তু container চালু করার আগে তাকে <strong>নিয়মগুলো</strong> বলে দিতে হয় — কোন ক্লাস মনিটর করবে, কীভাবে কনফিগার করবে। নিয়মগুলো লেখা হয় একটা আলাদা <strong>configuration class</strong>-এ:</p>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>AppConfig.java</div>
+    <pre><code>import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration                    <span class="comment">// এটা একটা configuration class</span>
+@ComponentScan("in.coderarmy")    <span class="comment">// এই package-এ @Component ক্লাস খুঁজে Bean বানাও</span>
+public class AppConfig {
+    <span class="comment">// আপাতত খালি — পরে এখানে @Bean মেথড লিখব</span>
+}</code></pre>
+  </div>
+  <ul class="order-list">
+    <li><strong><code>@Configuration</code></strong> — Spring-কে জানায়, এটা একটা স্পেশাল ক্লাস যেখানে কনফিগারেশন/নিয়ম লেখা আছে।</li>
+    <li><strong><code>@ComponentScan("in.coderarmy")</code></strong> — "পুরো প্রজেক্টের এই package-এ গিয়ে দেখো কোন কোন ক্লাসে <code>@Component</code> আছে; সেগুলোর Bean তুমি বানাবে ও ম্যানেজ করবে"।</li>
+  </ul>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>Main.java — Container চালু করে Bean নেওয়া</div>
+    <pre><code>import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+public class Main {
+    public static void main(String[] args) {
+        <span class="comment">// annotation-based config দিয়ে IoC Container চালু করো; নিয়ম পাবে AppConfig থেকে</span>
+        ApplicationContext context = new AnnotationConfigApplicationContext(AppConfig.class);
+
+        <span class="comment">// new লিখছি না — container থেকে তৈরি-করা Bean চেয়ে নিচ্ছি</span>
+        OrderService order = context.getBean(OrderService.class);
+        order.placeOrder();        <span class="comment">// Order placed</span>
+
+        PaymentService payment = context.getBean(PaymentService.class);
+        payment.pay();             <span class="comment">// Payment done</span>
+    }
+}</code></pre>
+  </div>
+  <ul class="order-list">
+    <li>প্রথম লাইন execute হতেই: container চালু → <code>AppConfig</code>-এর metadata পড়ে দেখে এটা configuration class, <code>@ComponentScan</code> আছে → package স্ক্যান করে <code>OrderService</code> ও <code>PaymentService</code> পায় → দুটোর Bean বানিয়ে রাখে।</li>
+    <li><code>context.getBean(OrderService.class)</code> — আবার reflection: "এই metadata-র Bean আমাকে এনে দাও"। আমাদের অবজেক্ট <strong>create</strong> করার দরকার নেই, শুধু <strong>use</strong> করছি।</li>
+  </ul>
+  <div class="insight"><strong>খেয়াল রাখো:</strong> শুরুতে এত ক্লাস/annotation একটু overwhelming লাগতে পারে — Spring Boot-এ গেলে এর বেশিরভাগ নিজে থেকেই হয়ে যাবে। কিন্তু ভেতরে কী হচ্ছে জানা থাকলে Boot-এর "ম্যাজিক" আর ভয়ের থাকবে না।</div>
+      <!-- IQ:START -->
+      <div class="iq-box">
+        <div class="iq-title">Interview Questions</div>
+        <ol>
+          <li><span class="iq-star">**</span>What does the <code>@Component</code> annotation do? <span class="iq-ref">[Spring Boot Annotations → Q 6]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>The <code>@Component</code> annotation in Spring marks a class as a Spring-managed component. This allows Spring to automatically detect and register the class as a bean in the application context, enabling dependency injection and making the class available for use throughout the application.</p></div></details></li>
+          <li><span class="iq-star">**</span>What does the <code>@Configuration</code> annotation do? <span class="iq-ref">[Spring Boot Annotations → Q 3]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>The <code>@Configuration</code> annotation in Spring marks a class as a source of bean definitions for the application context. It tells Spring that the class can be used to define and configure beans, which are managed components of a Spring application, facilitating dependency injection and service orchestration.</p></div></details></li>
+          <li><span class="iq-star">**</span>What does the <code>@ComponentScan</code> annotation do? <span class="iq-ref">[Spring Boot Annotations → Q 4]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>The <code>@ComponentScan</code> annotation in Spring tells the framework where to look for components, services, and configurations. It automatically discovers and registers beans in the specified packages, eliminating the need for manual bean registration and making it easier to manage and scale the application's architecture.</p></div></details></li>
+          <li><span class="iq-star">*</span>You are starting a new Spring project. What factors would you consider when deciding between using annotations and XML for configuring your beans? <span class="iq-ref">[Spring Framework → Q 21]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>Annotations provide more concise and readable code, easier to maintain and understand, and are part of the code itself. XML configuration is better for complex configurations, offers separation of concerns, and can be modified without recompiling the code. So, I would first consider team familiarity, project requirements, and configuration complexity and would take decision as per these cretierias.</p></div></details></li>
+        </ol>
+        <div class="iq-legend">*** = সবচেয়ে বেশি জিজ্ঞেস করা হয় · উৎস: Java_Backend_Developer.pdf</div>
+      </div>
+      <!-- IQ:END -->
+</section>
+
+<section class="section" id="sec-25">
+  <div class="section-header">
+    <span class="sec-num">25</span>
+    <h2>@ComponentScan গভীরে — Sub-package, ডিফল্ট package ও "No qualifying bean" এরর</h2>
+  </div>
+  <ul class="order-list">
+    <li><strong>Sub-package-ও স্ক্যান হয়:</strong> <code>@ComponentScan("in.coderarmy")</code> শুধু ওই package না, তার ভেতরের সব sub-package-এও (যেমন <code>in.coderarmy.random.random2</code>) খোঁজে — যত গভীরেই থাকুক।</li>
+    <li><strong>Package নাম না দিলে:</strong> শুধু <code>@ComponentScan</code> লিখলেও চলে — তখন ডিফল্টভাবে <strong><code>AppConfig</code> যে package-এ আছে</strong> সেই package (ও sub-package) স্ক্যান করে।</li>
+    <li>কিন্তু কোনো ক্লাস যদি <code>in.coderarmy</code>-র <strong>বাইরে</strong> অন্য package-এ থাকে (যেমন <code>random</code>), সেটা স্ক্যান হবে না — তখন দুটোরই parent package দিতে হবে।</li>
+    <li>আপাতত শুধু <code>@Component</code> খোঁজা হচ্ছে; এর মতো আরও annotation আছে (পরে দেখা যাবে)।</li>
+  </ul>
+  <p><strong>@Component না দিলে কী হয়?</strong> ধরো <code>PaymentService</code> থেকে <code>@Component</code> সরিয়ে দিলাম — তাহলে container তার Bean বানাবেই না:</p>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>Runtime Error</div>
+    <pre><code>NoSuchBeanDefinitionException:
+No qualifying bean of type 'in.coderarmy.PaymentService' available</code></pre>
+  </div>
+  <div class="insight"><strong>খেয়াল রাখো:</strong> <code>context.getBean(OrderService.class)</code> ঠিকই চলবে (ওটায় <code>@Component</code> আছে), কিন্তু <code>getBean(PaymentService.class)</code>-এ এরর — কারণ আমরা Spring-কে ওই ক্লাস হ্যান্ডেল করতে দিইনি।</div>
+</section>
+
+<section class="section" id="sec-26">
+  <div class="section-header">
+    <span class="sec-num">26</span>
+    <h2>@Autowired — Constructor, Setter ও Field Injection</h2>
+  </div>
+  <p>Container এখন অবজেক্ট <strong>create</strong> করতে পারছে। কিন্তু দ্বিতীয় কাজ — <strong>wiring</strong>: <code>OrderService</code>-এর constructor যে <code>PaymentService</code> চাইছে, সেটা Spring নিজে দেবে। Container-এর কাছে তো দুটো Bean-ই আছে! এর জন্য annotation — <strong><code>@Autowired</code></strong> (নাম থেকেই বোঝা যায়: নিজে থেকে wiring করো)।</p>
+
+  <p><strong>১. Constructor Injection</strong></p>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>OrderService.java — Constructor Injection</div>
+    <pre><code>@Component
+public class OrderService {
+    private PaymentService paymentService;
+
+    @Autowired      <span class="comment">// (একটাই constructor থাকলে এটা optional)</span>
+    public OrderService(PaymentService paymentService) {
+        this.paymentService = paymentService;
+    }
+
+    public void placeOrder() {
+        paymentService.pay();
+        System.out.println("Order placed");
+    }
+}</code></pre>
+  </div>
+  <ul class="order-list">
+    <li>অবজেক্ট বানানোর সময়ই constructor কল হয়; অবজেক্ট বানাচ্ছে container — তাই সে constructor কল করার সময় আগে-বানানো <code>PaymentService</code> Bean পাস করে দেয়।</li>
+    <li><code>Main</code>-এ শুধু <code>context.getBean(OrderService.class).placeOrder()</code> → Output: <code>Payment done</code> → <code>Order placed</code>।</li>
+  </ul>
+
+  <p><strong>২. Setter Injection</strong></p>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>Setter Injection</div>
+    <pre><code>@Component
+public class OrderService {
+    private PaymentService paymentService;
+
+    @Autowired      <span class="comment">// বাধ্যতামূলক</span>
+    public void setPaymentService(PaymentService paymentService) {
+        this.paymentService = paymentService;
+    }
+    ...
+}</code></pre>
+  </div>
+  <ul class="order-list">
+    <li>Setter অবজেক্ট তৈরির সময় কল হয় না — আগে দুটো অবজেক্ট পুরোপুরি তৈরি হয়, <strong>তারপর</strong> Spring <code>@Autowired</code> দেখে নিজেই setter কল করে wire করে।</li>
+  </ul>
+
+  <p><strong>৩. Field Injection</strong> — প্লেইন Java-তে সম্ভব না, কিন্তু Spring-এ সম্ভব</p>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>Field Injection</div>
+    <pre><code>@Component
+public class OrderService {
+    @Autowired      <span class="comment">// বাধ্যতামূলক — সরাসরি field-এ</span>
+    private PaymentService paymentService;
+    ...
+}
+<span class="comment">// IntelliJ warning: "Field injection is not recommended"</span></code></pre>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ধরন</th><th>কখন wire হয়</th><th>@Autowired</th></tr></thead>
+      <tbody>
+        <tr><td>Constructor</td><td>অবজেক্ট তৈরির মুহূর্তেই</td><td>একটাই constructor হলে optional</td></tr>
+        <tr><td>Setter</td><td>অবজেক্ট তৈরির পরে, setter কল করে</td><td>বাধ্যতামূলক</td></tr>
+        <tr><td>Field</td><td>অবজেক্ট তৈরির পরে, সরাসরি field-এ</td><td>বাধ্যতামূলক</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="insight"><strong>খেয়াল রাখো:</strong> আধুনিক Spring-এ ক্লাসে <strong>একটাই constructor</strong> থাকলে <code>@Autowired</code> না লিখলেও Spring সেটাই ব্যবহার করে inject করে। একাধিক constructor থাকলে Spring কনফিউজড হবে কোনটা কল করবে (পরে দেখা যাবে)। Setter ও Field injection-এ <code>@Autowired</code> না দিলে inject হবে না।</div>
+      <!-- IQ:START -->
+      <div class="iq-box">
+        <div class="iq-title">Interview Questions</div>
+        <ol>
+          <li><span class="iq-star">***</span>Difference between Constructor Injection and Setter Injection? <span class="iq-ref">[Spring Framework → Q 11]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>Constructor injection gives dependencies to an object when it is created, ensuring they are ready to use immediately. Setter injection gives dependencies through setter methods after the object is created, allowing changes later. Constructor injection makes sure all needed dependencies are available right away, while setter injection allows for more flexibility in changing or adding optional dependencies later.</p></div></details></li>
+          <li><span class="iq-star">**</span>What is Auto-wiring? <span class="iq-ref">[Spring Boot → Q 12]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>Auto-wiring in Spring automatically connects beans to their needed dependencies without manual setup. It uses annotations or XML to find and link beans based on their type or name. This makes it easier and faster to develop applications by reducing the amount of code we need to write for connecting objects.</p></div></details></li>
+          <li><span class="iq-star">**</span>What does the <code>@Autowired</code> annotation do? <span class="iq-ref">[Spring Boot Annotations → Q 12]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>The <code>@Autowired</code> annotation in Spring enables automatic dependency injection. It tells Spring to automatically find and inject the required bean into a class, reducing the need for manual wiring and simplifying the management of dependencies within the application.</p></div></details></li>
+        </ol>
+        <div class="iq-legend">*** = সবচেয়ে বেশি জিজ্ঞেস করা হয় · উৎস: Java_Backend_Developer.pdf</div>
+      </div>
+      <!-- IQ:END -->
+</section>
+
+<section class="section" id="sec-27">
+  <div class="section-header">
+    <span class="sec-num">27</span>
+    <h2>কেন Constructor Injection সবচেয়ে ভালো (Recommended)</h2>
+  </div>
+  <ul class="order-list">
+    <li><strong>১. অবজেক্ট তৈরির সাথেই wiring:</strong> constructor কল হয় অবজেক্ট বানানোর মুহূর্তে — তাই এমন হয় না যে আগে অবজেক্ট বানল, পরে জোড়া লাগল। অর্ধেক-তৈরি অবজেক্ট বলে কিছু থাকে না।</li>
+    <li><strong>২. <code>final</code> ব্যবহার করা যায়:</strong> Java-তে <code>final</code> instance variable constructor-এ initialize করা যায় — তাই dependency পরে কেউ বদলাতে পারবে না।</li>
+    <li><strong>৩. Unit test করা সহজ:</strong> Spring ছাড়াই নিজে <code>new OrderService(fakePayment)</code> লিখে একটা <strong>fake</strong> PaymentService পাস করে টেস্ট করা যায় — আসল payment হওয়ার ভয় নেই।</li>
+  </ul>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>final + Constructor Injection</div>
+    <pre><code>@Component
+public class OrderService {
+    private final PaymentService paymentService;   <span class="comment">// final — পরে বদলানো যাবে না</span>
+
+    public OrderService(PaymentService paymentService) {
+        this.paymentService = paymentService;
+    }
+}
+
+<span class="comment">// Unit test — Spring ছাড়াই</span>
+OrderService order = new OrderService(new FakePayment());
+order.placeOrder();</code></pre>
+  </div>
+  <p><strong>Field Injection-এ সমস্যা কোথায়?</strong></p>
+  <ul class="order-list">
+    <li><code>@Autowired</code> মানে dependency <strong>পরে</strong> inject হবে — তাই field <code>final</code> করা যায় না (final হলে পরে inject করাই সম্ভব না, এটা Java-র নিয়ম)।</li>
+    <li>Spring দিয়ে চালালে ঠিকই কাজ করে। কিন্তু Spring ছাড়া unit test করতে গেলে — field <code>private</code>, কোনো constructor নেই, কোনো setter নেই → dependency বসানোর কোনো রাস্তাই নেই।</li>
+    <li>না বসিয়ে <code>new OrderService().placeOrder()</code> করলে <code>paymentService.pay()</code> লাইনে <strong><code>NullPointerException</code></strong>।</li>
+  </ul>
+  <div class="insight"><strong>খেয়াল রাখো:</strong> Fake পেমেন্ট পাস করতে হলে <code>PaymentService</code>-কে concrete class না রেখে <strong>interface</strong> বানাতে হবে (UPI, Card, Fake — আলাদা implementation), ঠিক যেমন গত লেকচারে <code>NotificationService</code>-এ করেছিলাম।</div>
+      <!-- IQ:START -->
+      <div class="iq-box">
+        <div class="iq-title">Interview Questions</div>
+        <ol>
+          <li><span class="iq-star">***</span>Which Is the Best Way of Injecting Beans and Why? <span class="iq-ref">[Spring Framework → Q 10]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>The best way to inject beans in Spring is using constructor injection. It ensures that all necessary parts are provided when the object is created. This makes the object more reliable and easier to test because its dependencies are clear and cannot change.</p></div></details></li>
+        </ol>
+        <div class="iq-legend">*** = সবচেয়ে বেশি জিজ্ঞেস করা হয় · উৎস: Java_Backend_Developer.pdf</div>
+      </div>
+      <!-- IQ:END -->
+</section>
+
+<section class="section" id="sec-28">
+  <div class="section-header">
+    <span class="sec-num">28</span>
+    <h2>ApplicationContext ভেতরে কীভাবে কাজ করে — ৭টি ধাপ ও BeanDefinition</h2>
+  </div>
+  <p>প্রতিটা ক্লাসের ভেতরে ঢোকার দরকার নেই, কিন্তু <strong>flow</strong> জানা থাকলে নিজের অ্যাপ লেখার সময় আত্মবিশ্বাস বাড়ে। Container চালু থেকে Bean ব্যবহার পর্যন্ত ধাপগুলো —</p>
+  <div class="diagram">Step 1 : new AnnotationConfigApplicationContext(AppConfig.class)
+         └─► Spring IoC Container চালু করে
+
+Step 2 : Spring AppConfig পড়ে
+         └─► @Configuration → এটা config class; @ComponentScan("in.coderarmy")
+
+Step 3 : Spring Component Scan প্রসেস করে (package + sub-package)
+
+Step 4 : Spring @Component ক্লাসগুলো খুঁজে পায়
+         └─► OrderService, PaymentService
+
+Step 5 : Spring BeanDefinition তৈরি করে   ← অবজেক্ট বানানোর আগে metadata
+         └─► name: paymentService | class: PaymentService | scope | dependency: none
+         └─► name: orderService   | class: OrderService   | scope | dependency: PaymentService
+
+Step 6 : Spring অবজেক্ট (Bean) বানানো শুরু করে
+         ├─► PaymentService payment = new PaymentService();      (কোনো dependency নেই)
+         └─► OrderService order = new OrderService(payment);     (dependency wire হলো)
+
+Step 7 : আমাদের অ্যাপ Bean ব্যবহার করে
+         └─► context.getBean(OrderService.class).placeOrder();</div>
+  <ul class="order-list">
+    <li><strong>BeanDefinition</strong> — অবজেক্ট বানানোর আগে প্রতিটা Bean-এর <strong>metadata/definition</strong>: Bean-এর নাম, কোন ক্লাসের, scope (পরের লেকচারে), কোন কোন dependency আছে ইত্যাদি।</li>
+    <li><strong>সরাসরি অবজেক্ট না বানিয়ে আগে BeanDefinition কেন?</strong> Spring-কে শুধু create না, <strong>manage</strong>-ও করতে হয় — কখনো একটা dependency wire, কখনো একাধিক Bean একে অপরের মধ্যে inject। তাই আগে সব ক্লাসের পূর্ণ জ্ঞান (metadata) রাখে, যাতে wiring সহজে করা যায়।</li>
+    <li>Spring-এ <code>BeanDefinition</code> নামে আসলেই একটা <strong>interface</strong> আছে — internal কাজের জন্য, আমরা সাধারণত এর method কল করি না।</li>
+    <li>Step 6-এ যার dependency নেই সে আগে তৈরি হয়; <code>OrderService</code> বানাতে গিয়ে Spring বোঝে আগে <code>PaymentService</code> লাগবে।</li>
+  </ul>
+  <div class="insight"><strong>খেয়াল রাখো:</strong> wiring-এর জন্য দরকারি Bean না পেলে container <strong>শুরুতেই</strong> (startup-এ) এরর দেয় — যেমন <code>PaymentService</code>-এ <code>@Component</code> না থাকলে: <em>"Could not autowire. No beans of 'PaymentService' type found"</em> / <em>"No qualifying bean ... expected at least 1 bean which qualifies as autowire candidate"</em>। আর wiring-ই না করলে (no @Autowired, no constructor) চলার সময় <code>NullPointerException</code>।</div>
+      <!-- IQ:START -->
+      <div class="iq-box">
+        <div class="iq-title">Interview Questions</div>
+        <ol>
+          <li><span class="iq-star">***</span>What is the role of IOC container in Spring? <span class="iq-ref">[Spring Framework → Q 7]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>The IoC container in Spring manages the creation and setup of objects. It provides the required dependencies to these objects, making the code easier to manage and change. The container automatically connects objects and their dependencies, helping developers build applications in a more organized and efficient way.</p></div></details></li>
+        </ol>
+        <div class="iq-legend">*** = সবচেয়ে বেশি জিজ্ঞেস করা হয় · উৎস: Java_Backend_Developer.pdf</div>
+      </div>
+      <!-- IQ:END -->
+</section>
+
+<section class="section" id="sec-29">
+  <div class="section-header">
+    <span class="sec-num">29</span>
+    <h2>Interface + একাধিক Implementation — "expected single matching bean but found 2"</h2>
+  </div>
+  <p>এখন <code>OrderService</code> সরাসরি concrete <code>PaymentService</code>-এর সাথে <strong>tightly coupled</strong>। Card/UPI যেকোনো দিয়ে পেমেন্ট করতে চাই, OrderService-এর কোড না বদলে। সমাধান — <strong>interface</strong>। ক্লাসগুলো নতুন <code>payment</code> package-এ রাখা হলো (IntelliJ <em>Refactor → Move</em> সব import নিজেই ঠিক করে দেয়)।</p>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>payment/PaymentService.java, CardPayment.java, UpiPayment.java</div>
+    <pre><code>package in.coderarmy.payment;
+
+public interface PaymentService {
+    void pay();
+}
+
+@Component
+public class CardPayment implements PaymentService {
+    @Override
+    public void pay() {
+        System.out.println("Paying via card");
+    }
+}
+
+@Component
+public class UpiPayment implements PaymentService {
+    @Override
+    public void pay() {
+        System.out.println("Paying by UPI");
+    }
+}</code></pre>
+  </div>
+  <ul class="order-list">
+    <li><strong>Interface-এ <code>@Component</code> লাগানোর মানে নেই</strong> — interface-এর অবজেক্ট বানানো যায় না। <code>@Component</code> লাগাতে হবে আসল implementation-এ।</li>
+    <li><strong>শুধু <code>CardPayment</code>-এ <code>@Component</code>:</strong> OrderService-এর constructor <code>PaymentService</code> চায় — Spring দেখে <em>CardPayment IS-A PaymentService</em>, সেটাই inject করে → <code>Paying via card</code> → <code>Order placed</code>।</li>
+    <li><strong>শুধু <code>UpiPayment</code>-এ:</strong> একইভাবে → <code>Paying by UPI</code> → <code>Order placed</code>। কোনো implementation-এই না থাকলে "No qualifying bean of type PaymentService"।</li>
+    <li><strong>দুটোতেই <code>@Component</code>:</strong> container-এ <code>PaymentService</code> টাইপের <strong>দুটো</strong> Bean — constructor-এ কোনটা পাস করবে? Spring যেকোনো একটা ইচ্ছামতো দিতে পারে না, তার নিশ্চিতভাবে জানা দরকার → কনফিউজড → এরর:</li>
+  </ul>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>Runtime Error</div>
+    <pre><code>NoUniqueBeanDefinitionException:
+No qualifying bean of type 'in.coderarmy.payment.PaymentService' available:
+expected single matching bean but found 2: cardPayment,upiPayment</code></pre>
+  </div>
+</section>
+
+<section class="section" id="sec-30">
+  <div class="section-header">
+    <span class="sec-num">30</span>
+    <h2>@Primary ও @Qualifier — Spring-এর কনফিউশন দূর করা</h2>
+  </div>
+  <p>সমাধান সোজা — container-কে বলে দাও দুটোর মধ্যে কোনটা inject করবে। এর জন্য দুটো annotation —</p>
+
+  <p><strong>১. <code>@Primary</code></strong> — যেকোনো একটা implementation-এ লাগাও: "কনফিউজড হলে একে priority দাও"।</p>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>@Primary</div>
+    <pre><code>@Component
+@Primary
+public class UpiPayment implements PaymentService { ... }
+
+<span class="comment">// Output: Paying by UPI → Order placed</span></code></pre>
+  </div>
+
+  <p><strong>২. <code>@Qualifier</code></strong> — inject করার জায়গায় (এখানে constructor parameter-এ) বলে দাও ঠিক <strong>কোন নামের Bean</strong> চাই।</p>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>@Qualifier — ডিফল্ট Bean নাম দিয়ে</div>
+    <pre><code>@Component
+public class OrderService {
+    private final PaymentService paymentService;
+
+    public OrderService(@Qualifier("cardPayment") PaymentService paymentService) {
+        this.paymentService = paymentService;
+    }
+    ...
+}
+<span class="comment">// Output: Paying via card → Order placed</span></code></pre>
+  </div>
+  <ul class="order-list">
+    <li><strong>ডিফল্ট Bean নাম</strong> = ক্লাসের নাম, কিন্তু <strong>camelCase</strong>-এ: <code>CardPayment</code> → <code>cardPayment</code>, <code>UpiPayment</code> → <code>upiPayment</code>।</li>
+    <li>Setter injection হলে <code>@Qualifier</code> setter-এর parameter-এ, Field injection হলে field-এর ওপর দিতে হবে — যেখানে inject হচ্ছে সেখানে।</li>
+    <li><strong>নিজের দেওয়া নাম:</strong> implementation ক্লাসে <code>@Qualifier("cp")</code> / <code>@Qualifier("up")</code> লিখে, inject-এর জায়গায় <code>@Qualifier("up")</code> দিলে → <code>Paying by UPI</code>।</li>
+  </ul>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>Custom qualifier নাম</div>
+    <pre><code>@Component
+@Qualifier("cp")
+public class CardPayment implements PaymentService { ... }
+
+@Component
+@Qualifier("up")
+public class UpiPayment implements PaymentService { ... }
+
+public OrderService(@Qualifier("up") PaymentService paymentService) { ... }</code></pre>
+  </div>
+  <div class="insight"><strong>খেয়াল রাখো:</strong> <code>@Primary</code> = implementation-এর দিক থেকে "ডিফল্ট আমি"; <code>@Qualifier</code> = যে inject নিচ্ছে তার দিক থেকে "আমার ঠিক এটাই চাই"। টেকনিক্যালি ক্লাসে <code>@Qualifier("cp")</code> লিখলে Bean-এর নাম বদলায় না, একটা qualifier label যোগ হয় (matching একইভাবে কাজ করে); Bean-এর আসল নাম বদলাতে চাইলে <code>@Component("cp")</code> লেখা যায়।</div>
+      <!-- IQ:START -->
+      <div class="iq-box">
+        <div class="iq-title">Interview Questions</div>
+        <ol>
+          <li><span class="iq-star">*</span>You have a large Spring project with many interdependent beans. How would you manage the dependencies to maintain clean code and reduce coupling? <span class="iq-ref">[Spring Framework → Q 22]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>I would:</p><ul><li>Use dependency injection to manage dependencies.</li><li>Utilize Spring Profiles for environment-specific configurations.</li><li>Group related beans in separate configuration classes.</li><li>Use <code>@ComponentScan</code> to automatically discover beans.</li></ul></div></details></li>
+        </ol>
+        <div class="iq-legend">*** = সবচেয়ে বেশি জিজ্ঞেস করা হয় · উৎস: Java_Backend_Developer.pdf</div>
+      </div>
+      <!-- IQ:END -->
+</section>
+
+<section class="section" id="sec-31">
+  <div class="section-header">
+    <span class="sec-num">31</span>
+    <h2>@Component কোথায় চলে না — User (primitive constructor) ও Third-party JAR</h2>
+  </div>
+  <p>যেকোনো ক্লাসে <code>@Component</code> লাগিয়ে দিলেই কি Spring ম্যানেজ করতে পারবে? না — দুটো কেস দেখা যাক।</p>
+
+  <p><strong>কেস ১: Constructor-এ primitive/value লাগে</strong></p>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>User.java (আসল কোড — একটা POJO)</div>
+    <pre><code>public class User {       <span class="comment">// @Component দিলে এরর!</span>
+    private String name;
+    private int age;
+
+    public User(String name, int age) {
+        this.name = name;
+        this.age = age;
+    }
+
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public int getAge() { return age; }
+    public void setAge(int age) { this.age = age; }
+}</code></pre>
+  </div>
+  <ul class="order-list">
+    <li><code>@Component</code> লাগাতেই এরর — Spring বলে: "আমাকে অবজেক্ট বানাতে বলছ, কিন্তু constructor <code>name</code> আর <code>age</code> চায়; এতে কী দেব বলোনি" — Spring নিজে থেকে random value বসাতে পারে না।</li>
+    <li>আগের ক্লাসগুলো সহজ ছিল — <code>OrderService</code> চায় <code>PaymentService</code>, যার Bean container-এ আছে। কিন্তু <code>String</code>/<code>int</code>-এর মান Spring জানে না।</li>
+  </ul>
+
+  <p><strong>কেস ২: Third-party লাইব্রেরির ক্লাস (JAR)</strong></p>
+  <ul class="order-list">
+    <li>Third-party লাইব্রেরি মানে তাদের <strong>JAR</strong> ফাইল, যার ভেতরে <strong>compiled <code>.class</code></strong> ফাইল (bytecode)। External Libraries-এ ঢুকে দেখলে ফাইলগুলো <strong>read-only</strong> — সেখানে <code>@Component</code> লেখার উপায় নেই।</li>
+    <li>ডেমো হিসেবে আলাদা প্রজেক্ট <code>SpringCoreDemo2</code> (groupId <code>in.strikes</code>, pom.xml খালি — Spring-ই নেই) বানিয়ে তাতে একটা সাধারণ ক্লাস লেখা হলো:</li>
+  </ul>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>SpringCoreDemo2 → in/strikes/CartService.java (আসল কোড)</div>
+    <pre><code>package in.strikes;
+
+public class CartService {
+    public void addToCart() {
+        System.out.println("Added to cart");
+    }
+}</code></pre>
+  </div>
+  <ul class="order-list">
+    <li>Maven প্যানেলে <strong><code>install</code></strong> চালানো → validate → compile (<code>.class</code>) → test → package (<code>SpringCoreDemo2-1.0-SNAPSHOT.jar</code>, <code>target</code>-এ) → verify → install (JAR চলে যায় local repository <code>.m2</code>-তে)।</li>
+    <li>এবার <code>SpringCoreDemo</code>-র <code>pom.xml</code>-এ সেটা dependency হিসেবে যোগ — Maven আগে local repo-তে খোঁজে, সেখানেই পেয়ে যায়:</li>
+  </ul>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>SpringCoreDemo/pom.xml — নিজের প্রজেক্টকেই dependency</div>
+    <pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;in.strikes&lt;/groupId&gt;
+    &lt;artifactId&gt;SpringCoreDemo2&lt;/artifactId&gt;
+    &lt;version&gt;1.0-SNAPSHOT&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+  </div>
+  <ul class="order-list">
+    <li>Reload করলে External Libraries-এ <code>in.strikes → CartService.class</code> দেখা যায় (IDE সেটাকে পড়ার মতো কোডে দেখায়, কিন্তু edit করা যায় না)।</li>
+    <li>নিজে <code>new CartService().addToCart()</code> করা যায় — চলে। কিন্তু Spring-কে দিয়ে ম্যানেজ করাতে চাইলে? ক্লাসে <code>@Component</code> লিখতেই পারব না।</li>
+  </ul>
+  <div class="insight"><strong>খেয়াল রাখো:</strong> দুটো কেসেই সমস্যা একটাই — Spring <strong>প্রথম ধাপ (অবজেক্ট create)</strong> নিতে পারছে না। User-এর ক্ষেত্রে constructor-এর মান অজানা, CartService-এর ক্ষেত্রে ক্লাসটা bytecode, edit করা নিষেধ। সমাধান পরের সেকশনে — <code>@Bean</code>।</div>
+</section>
+
+<section class="section" id="sec-32">
+  <div class="section-header">
+    <span class="sec-num">32</span>
+    <h2>@Bean — অবজেক্ট আমরা বানাই, ম্যানেজ করে Spring</h2>
+  </div>
+  <p>Spring বলে: "অবজেক্টটা তুমি বানিয়ে দাও; আমি সেটা নিজের container-এ রেখে বাকিটা ম্যানেজ করব।" কোথায় বানাব? সেই <strong>configuration class (<code>AppConfig</code>)</strong>-এ, একটা মেথড লিখে, যার ওপর <strong><code>@Bean</code></strong>।</p>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>AppConfig.java — @Bean মেথড</div>
+    <pre><code>@Configuration
+@ComponentScan("in.coderarmy")
+public class AppConfig {
+
+    @Bean
+    public User createUser() {
+        return new User("Aditya", 28);     <span class="comment">// constructor-এর মান আমরাই দিলাম</span>
+    }
+
+    @Bean
+    public CartService createCartService() {
+        return new CartService();          <span class="comment">// third-party ক্লাস — @Component ছাড়াই Bean</span>
+    }
+}</code></pre>
+  </div>
+  <ul class="order-list">
+    <li>এই মেথড <strong>আমরা কল করি না — Spring কল করে</strong>। AppConfig-এর নিয়ম পড়ার সময় যেখানেই <code>@Bean</code> পায়, সেই মেথড কল করে, যে অবজেক্ট return হয় সেটা IoC Container-এ রেখে দেয়।</li>
+    <li>মেথডের নাম যা খুশি হতে পারে — কিন্তু এটাই হবে Bean-এর নাম (নিচে দেখো)।</li>
+  </ul>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>Main.java — প্রমাণ</div>
+    <pre><code>ApplicationContext context = new AnnotationConfigApplicationContext(AppConfig.class);
+
+User user = context.getBean(User.class);
+System.out.println(user.getName());     <span class="comment">// Aditya</span>
+
+CartService cart = context.getBean(CartService.class);
+cart.addToCart();                       <span class="comment">// Added to cart</span></code></pre>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th>@Component</th><th>@Bean</th></tr></thead>
+      <tbody>
+        <tr><td>কোথায় লাগে</td><td><strong>ক্লাসের</strong> ওপর (class-level)</td><td><code>@Configuration</code> ক্লাসের <strong>মেথডের</strong> ওপর (method-level)</td></tr>
+        <tr><td>অবজেক্ট কে বানায়</td><td>Spring নিজে</td><td>আমরা (মেথডে <code>new</code> করে return করি)</td></tr>
+        <tr><td>খুঁজে পায় কীভাবে</td><td><code>@ComponentScan</code></td><td>config class পড়ার সময় <code>@Bean</code> মেথড কল করে</td></tr>
+        <tr><td>ডিফল্ট Bean নাম</td><td>ক্লাসের নাম camelCase-এ (<code>cardPayment</code>)</td><td>মেথডের নাম (<code>createCardPayment</code>)</td></tr>
+        <tr><td>কখন ব্যবহার</td><td>নিজের লেখা সাধারণ ক্লাস</td><td>ক্লাস edit করা যায় না (third-party) বা অবজেক্ট বানানো জটিল (constructor-এ value লাগে)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="insight"><strong>খেয়াল রাখো:</strong> দুটোর কাজই Bean তৈরি করা, এবং একসাথে ব্যবহার করা যায়। <code>@Bean</code>-এ অবজেক্ট আমরা ম্যানুয়ালি বানালেও এরপর তার ম্যানেজমেন্ট Spring-এর — <code>getBean()</code> চাইলে দেবে, অন্য কোথাও dependency হিসেবে লাগলে নিজেই inject করবে।</div>
+      <!-- IQ:START -->
+      <div class="iq-box">
+        <div class="iq-title">Interview Questions</div>
+        <ol>
+          <li><span class="iq-star">***</span>What is the use of <code>@Configuration</code> and <code>@Bean</code> annotations in Spring? <span class="iq-ref">[Spring Framework → Q 9]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p><code>@Configuration</code> indicates that a class contains <code>@Bean</code> definitions, and Spring IoC container can use it as a source of bean definitions. <code>@Bean</code> is used on methods to define beans managed by the Spring container. These methods are called by Spring to obtain bean instances.</p></div></details></li>
+          <li><span class="iq-star">**</span>What does the <code>@Bean</code> annotation do? <span class="iq-ref">[Spring Boot Annotations → Q 5]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>The <code>@Bean</code> annotation in Spring marks a method in a configuration class to define a bean. This bean is then managed by the Spring container, which handles its lifecycle and dependencies. The <code>@Bean</code> annotation is used to explicitly create and configure beans that Spring should manage.</p></div></details></li>
+        </ol>
+        <div class="iq-legend">*** = সবচেয়ে বেশি জিজ্ঞেস করা হয় · উৎস: Java_Backend_Developer.pdf</div>
+      </div>
+      <!-- IQ:END -->
+</section>
+
+<section class="section" id="sec-33">
+  <div class="section-header">
+    <span class="sec-num">33</span>
+    <h2>@Bean দিয়ে Dependency Wiring এবং @Bean-এ @Primary/@Qualifier</h2>
+  </div>
+  <p>এবার সব ক্লাস (<code>OrderService</code>, <code>CardPayment</code>, <code>UpiPayment</code>) থেকে <code>@Component</code> সরিয়ে দিলাম — component scan কিছুই পাবে না। তবু <code>@Bean</code> দিয়ে সবগুলো container-এ ঢোকানো যায়:</p>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>AppConfig.java — @Bean মেথডের parameter দিয়ে wiring</div>
+    <pre><code>@Bean
+public PaymentService createCardPayment() {     <span class="comment">// return type interface দিলেও চলে — CardPayment IS-A PaymentService</span>
+    return new CardPayment();
+}
+
+@Bean
+public OrderService createOrderService(PaymentService paymentService) {
+    return new OrderService(paymentService);    <span class="comment">// parameter-টা Spring নিজে পাস করবে</span>
+}</code></pre>
+  </div>
+  <ul class="order-list">
+    <li><code>new OrderService()</code> খালি লেখা যায় না — constructor <code>PaymentService</code> চায়। তাই <code>@Bean</code> মেথডের <strong>parameter</strong>-এ <code>PaymentService</code> নিই — এই মেথড Spring কল করে, তাই parameter-ও Spring নিজের container থেকে পাস করে।</li>
+    <li>Container-এ তৈরির ক্রম: <code>User</code> → <code>CartService</code> → <code>CardPayment</code> → তারপর <code>OrderService</code> (parameter-এ CardPayment পাস হয়)। Constructor injection, তাই কোথাও <code>@Autowired</code> লাগে না।</li>
+    <li>Output: <code>Paying via card</code> → <code>Order placed</code> — একটাও <code>@Component</code> ছাড়াই।</li>
+  </ul>
+
+  <p><strong>Constructor না থাকলে (শুধু private field)?</strong> তখন parameter পাস করার জায়গা নেই — হয় সব ম্যানুয়ালি করতে হবে, নয়তো setter-এ <code>@Autowired</code>:</p>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>দুই বিকল্প — ম্যানুয়াল wiring বনাম setter-এ @Autowired</div>
+    <pre><code><span class="comment">// বিকল্প ১: ম্যানুয়াল wiring (setter লাগবেই — field private)</span>
+@Bean
+public OrderService createOrderService() {
+    PaymentService payment = createCardPayment();
+    OrderService order = new OrderService();
+    order.setPaymentService(payment);
+    return order;
+}
+
+<span class="comment">// বিকল্প ২: OrderService-এর setter-এ @Autowired দিলে wiring Spring করবে</span>
+<span class="comment">//   (ক্লাসে @Component না থাকলেও — অবজেক্ট আমরা দিই, wiring ও করে)</span>
+@Bean
+public OrderService createOrderService() {
+    return new OrderService();
+}</code></pre>
+  </div>
+  <p>সহজ বলে আবার constructor injection-এ ফেরা হলো। এবার <code>createUpiPayment()</code>-ও যোগ করলে — আবার একই কনফিউশন: <em>"Could not autowire. There is more than one bean of 'PaymentService' type"</em>। সমাধানও একই —</p>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>AppConfig.java (আসল কোড — চূড়ান্ত রূপ)</div>
+    <pre><code>@Configuration
+@ComponentScan("in.coderarmy")
+public class AppConfig {
+
+    @Bean
+    public User createUser() {
+        return new User("Aditya", 28);
+    }
+
+    @Bean
+    public CartService createCartService() {
+        return new CartService();
+    }
+
+    @Bean
+    @Qualifier("cp")
+    public PaymentService createCardPayment() {
+        return new CardPayment();
+    }
+
+    @Bean
+    @Qualifier("upi")
+    public PaymentService createUpiPayment() {
+        return new UpiPayment();
+    }
+
+    @Bean
+    public OrderService createOrderService(@Qualifier("cp") PaymentService paymentService) {
+        return new OrderService(paymentService);
+    }
+}</code></pre>
+  </div>
+  <ul class="order-list">
+    <li><strong><code>@Primary</code></strong> — যেকোনো একটা <code>@Bean</code> মেথডের ওপর (যেমন <code>createCardPayment</code>) লাগালেই সেটা inject হবে।</li>
+    <li><strong><code>@Qualifier</code></strong> — <code>@Bean</code>-এর ক্ষেত্রে <strong>ডিফল্ট Bean নাম = মেথডের নাম</strong>। তাই <code>@Qualifier("createUpiPayment")</code> দিলে UPI → <code>Paying by UPI</code>।</li>
+    <li>নিজের নাম দিতে চাইলে মেথডে <code>@Qualifier("cp")</code> / <code>@Qualifier("upi")</code> লিখে parameter-এ সেটা দাও — উপরের আসল কোডে <code>"cp"</code> → <code>Paying via card</code>।</li>
+  </ul>
+  <div class="code-block">
+    <div class="code-label"><span class="dot"></span>Main.java (আসল কোড)</div>
+    <pre><code>public class Main {
+    public static void main(String[] args) {
+        ApplicationContext context = new AnnotationConfigApplicationContext(AppConfig.class);
+
+        OrderService order = context.getBean(OrderService.class);
+        order.placeOrder();         <span class="comment">// Paying via card → Order placed</span>
+
+<span class="comment">//        CartService cart = context.getBean(CartService.class);</span>
+<span class="comment">//        cart.addToCart();</span>
+    }
+}</code></pre>
+  </div>
+</section>
+
+<section class="section" id="sec-34">
+  <div class="section-header">
+    <span class="sec-num">34</span>
+    <h2>@Bean + @Component একসাথে, AppConfig কেন, BeanFactory বনাম ApplicationContext</h2>
+  </div>
+  <p><strong>একই ক্লাসে @Component আর তার জন্য @Bean মেথড — দুটোই থাকলে?</strong> (আসল কোডে <code>CardPayment</code>-এ <code>@Component</code> আছে, আবার <code>createCardPayment()</code> <code>@Bean</code>-ও আছে)</p>
+  <ul class="order-list">
+    <li>লেকচারের ব্যাখ্যা: priority পায় <strong><code>@Bean</code></strong> — কারণ <code>@Component</code>-এ Spring নিজে অবজেক্ট বানায়, আর <code>@Bean</code>-এ আমরা বানিয়ে দিই; আমাদের বানানো অবজেক্টের priority সবসময় বেশি। কোনো "two beans" এরর আসেনি — Output: <code>Paying via card</code> → <code>Order placed</code>।</li>
+  </ul>
+  <div class="insight"><strong>খেয়াল রাখো (একটু সূক্ষ্ম):</strong> Override তখনই হয় যখন দুটোর <strong>Bean নাম এক</strong> — তখন <code>@Bean</code>-এর definition component-এরটাকে replace করে। নাম আলাদা হলে (<code>cardPayment</code> বনাম <code>createCardPayment</code>) container-এ আসলে দুটো Bean-ই থাকতে পারে; উপরের কোডে এরর আসেনি কারণ <code>@Qualifier("cp")</code> দিয়ে নির্দিষ্ট একটা বেছে নেওয়া হয়েছে। তাই একই ক্লাসের জন্য দুটো পদ্ধতি একসাথে না মেশানোই ভালো।</div>
+
+  <p><strong>AppConfig ক্লাস দরকার কেন — সব Main-এ লিখলেই তো হয়?</strong></p>
+  <ul class="order-list">
+    <li>লেখা যায় — গত লেকচারে <code>Main</code>-ই ছিল driver, নিজে dependency inject করত। কিন্তু তাতে <code>Main</code> জটিল হয়ে যায়।</li>
+    <li><code>main</code> মেথড প্রোগ্রামের <strong>entry point</strong> — একে সিম্পল রাখতে চাই; সব কনফিগারেশন আলাদা ক্লাসে।</li>
+    <li>ক্লাসের নাম <code>AppConfig</code> হতেই হবে এমন না — যেকোনো নাম, শুধু ওপরে <code>@Configuration</code> থাকা উচিত। লেকচারে বলা হয়েছে <code>@Configuration</code> সরালে component scan হবে না, কিন্তু <code>@Bean</code> মেথডগুলো তখনও কল হয়ে Bean container-এ যাবে।</li>
+  </ul>
+
+  <p><strong>BeanFactory বনাম ApplicationContext</strong></p>
+  <div class="diagram">        BeanFactory          (interface — Spring-এর শুরুর দিকে এটা দিয়েই container-এর সাথে কাজ হতো)
+             ▲
+             │  extends (HierarchicalBeanFactory ইত্যাদির মাধ্যমে)
+             │
+     ApplicationContext      (interface — এখন এটাই ব্যবহার করি; BeanFactory-র সবকিছু + আরও বেশি)
+             ▲
+             │  implements
+             │
+AnnotationConfigApplicationContext   (annotation-based config-এর implementation)</div>
+  <ul class="order-list">
+    <li>Spring-এর শুরুর ভার্সনে IoC Container-এর সাথে কাজ হতো <strong><code>BeanFactory</code></strong> দিয়ে — এটাও একটা interface।</li>
+    <li>এখন ব্যবহার হয় <strong><code>ApplicationContext</code></strong> — এটা ভেতরে BeanFactory-কেই extend করে, তাই BeanFactory-তে যা আছে সব এতে আছে। BeanFactory-র অনেক মেথড এখন deprecated/সরানো হয়েছে।</li>
+  </ul>
+  <div class="insight"><strong>খেয়াল রাখো:</strong> এই লেকচারে আমরা <strong>annotation-based configuration</strong>-এর পুরো flow গভীরে দেখলাম। পরের লেকচারে <strong>XML-based configuration</strong> — যেটা আগে ব্যবহার হতো; অনেক tag, লম্বা XML ফাইল ম্যানেজ করতে হয়, তাই একটু বেশি জটিল।</div>
+  <div class="practice">
+    <div class="practice-title">অনুশীলন প্রশ্ন</div>
+    <ol>
+      <li><code>@Component</code>, <code>@Configuration</code> ও <code>@ComponentScan</code> — প্রতিটার কাজ এক লাইনে লেখো। <code>@ComponentScan</code>-এ package নাম না দিলে কোন package স্ক্যান হয়?</li>
+      <li><code>PaymentService</code> interface-এর একটা নতুন implementation <code>CashPayment</code> বানাও (<code>"Paying by cash"</code> প্রিন্ট করবে)। <code>CardPayment</code>, <code>UpiPayment</code>, <code>CashPayment</code> — তিনটাতেই <code>@Component</code> রেখে <code>@Qualifier</code> দিয়ে <code>OrderService</code>-এ <code>CashPayment</code> inject করো। <code>@Qualifier</code> না দিলে কোন এরর আসবে?</li>
+      <li>Constructor Injection কেন recommended — তিনটা কারণ লেখো। Field Injection দিয়ে Spring ছাড়া unit test করতে গেলে কী সমস্যা হয়?</li>
+      <li>Container চালু থেকে Bean ব্যবহার পর্যন্ত ৭টা ধাপ লেখো। অবজেক্ট বানানোর আগে Spring <strong>BeanDefinition</strong> কেন বানায়?</li>
+      <li>একটা <code>Product(String name, double price)</code> ক্লাসে <code>@Component</code> দিলে কেন এরর হবে? <code>@Bean</code> দিয়ে এর Bean বানাও এবং <code>Main</code>-এ <code>getBean()</code> করে নাম প্রিন্ট করো। <code>@Bean</code>-এর ডিফল্ট Bean নাম কী হবে?</li>
+    </ol>
+  </div>
+      <!-- IQ:START -->
+      <div class="iq-box">
+        <div class="iq-title">Interview Questions</div>
+        <ol>
+          <li><span class="iq-star">***</span>What are the types of IOC container in Spring? <span class="iq-ref">[Spring Framework → Q 8]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>In Spring, there are two main types of IoC containers: BeanFactory and ApplicationContext. BeanFactory is the basic container that handles creating and managing objects. ApplicationContext is more advanced, adding features like event handling and easier integration with Spring's tools. Most developers prefer ApplicationContext because it offers more capabilities and is easier to use.</p></div></details></li>
+          <li><span class="iq-star">*</span>Can We Have Multiple Spring Configuration Files in One Project? <span class="iq-ref">[Spring Framework → Q 16]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>Yes, we can have multiple Spring configuration files in one project. This allows us to organize and manage our bean definitions and configurations more effectively by separating them into different files based on their purpose or module. We can then load these configuration files into our application context as needed.</p></div></details></li>
+          <li><span class="iq-star">*</span>Name Some of the Design Patterns Used in the Spring Framework? <span class="iq-ref">[Spring Framework → Q 17]</span>
+            <details class="iq-ans"><summary>উত্তর দেখো</summary><div class="iq-ans-body"><p>I have used the Singleton Pattern to ensure a single instance of beans, which helps manage resources efficiently. I have also used the Factory Pattern to create bean instances, making it easier to manage and configure objects in a flexible way.</p></div></details></li>
+        </ol>
+        <div class="iq-legend">*** = সবচেয়ে বেশি জিজ্ঞেস করা হয় · উৎস: Java_Backend_Developer.pdf</div>
+      </div>
+      <!-- IQ:END -->
 </section>
 
   </main>
