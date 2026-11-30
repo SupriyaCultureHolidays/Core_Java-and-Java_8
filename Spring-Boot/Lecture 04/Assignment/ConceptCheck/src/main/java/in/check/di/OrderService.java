@@ -4,11 +4,16 @@ package in.check.di;
 public class OrderService {
 
     // TODO ২: Notifier টাইপের একটা private final field
+    private final Notifier noti;
 
     // TODO ৩: constructor — Notifier নেবে আর field-এ রাখবে (constructor injection)
+    OrderService(Notifier noti) {
+        this.noti = noti;
+    }
 
     public void placeOrder(String item) {
         System.out.println("Order placed: " + item);
         // TODO ৪: notifier দিয়ে "Your <item> is on the way" পাঠাও
+        noti.send("Your " + item + " is on the way");
     }
 }

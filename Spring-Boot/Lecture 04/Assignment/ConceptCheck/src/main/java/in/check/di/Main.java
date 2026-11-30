@@ -23,9 +23,12 @@ public class Main {
 
     public static void main(String[] args) {
         // TODO ৫
+        Notifier notifer = new EmailNotifier();
+        OrderService order =  new OrderService(notifer);
+        order.placeOrder("Laptop");
 
         System.out.println("---");
-        new TightOrderService().placeOrder("Phone");
+         new TightOrderService().placeOrder("Phone");
     }
 }
 

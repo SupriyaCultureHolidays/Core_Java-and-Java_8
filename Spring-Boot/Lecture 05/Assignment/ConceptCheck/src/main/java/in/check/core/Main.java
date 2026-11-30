@@ -11,7 +11,7 @@
  *  TODO ৩. OrderService — Bean, constructor injection, placeOrder-এ পে করা
  *  TODO ৪. নিচে main()-এ — container (ApplicationContext) চালু করো
  *  TODO ৫. AppConfig — ReceiptPrinter-এর Bean
- *  TODO ৬. নিচে main()-এ — container থেকে OrderService নিয়ে placeOrder("Book", 450),
+ *  TODO ৬. নিচে main()-এ — container থেকে OrderService নিয়ে placeOrder("Book", 450)
  *          তারপর ReceiptPrinter নিয়ে print("Book")। (new লিখবে না!)
  *
  * ── তারপর: আগে predict → রান → মেলাও (প্রতিটা ধাপ শেষে বদল ফিরিয়ে দাও) ──
