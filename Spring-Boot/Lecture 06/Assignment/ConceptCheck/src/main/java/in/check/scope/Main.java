@@ -36,10 +36,29 @@ public class Main {
 
     public static void main(String[] args) {
         // TODO ৬: container চালু করো
+        ApplicationContext context = new AnnotationConfigApplicationContext(AppConfig.class);
 
         System.out.println("--- context ready ---");
 
         // TODO ৭
+        Catalog catalog1 = context.getBean(Catalog.class);
+        Catalog catalog2 = context.getBean(Catalog.class);
+        System.out.println("catalog1: " + catalog1);
+        System.out.println("catalog2: " + catalog2);
+
+        ShoppingCart  cart1 = context.getBean(ShoppingCart.class);
+        ShoppingCart  cart2 = context.getBean(ShoppingCart.class);
+        System.out.println("cart1: " + cart1);
+        System.out.println("cart2: " + cart2);
+
+        Cashier cashier1 =  context.getBean(Cashier.class);
+        Cashier cashier2 =  context.getBean(Cashier.class);
+        System.out.println("cashier1: " + cashier1);
+        cashier1.checkout();
+        System.out.println("cashier2: " + cashier2);
+
+        ReportGenerator  reportGenerator = context.getBean(ReportGenerator.class);
+
     }
 }
 
@@ -50,34 +69,44 @@ public class Main {
 // ধাপ ৪ -> ?
 // ধাপ ৫ -> ?
 
-/* ═════════════════ উত্তর — নিজে লিখে, রান করার পরে পড়ো ═════════════════
+/*
+ * ═════════════════ উত্তর — নিজে লিখে, রান করার পরে পড়ো ═════════════════
  *
- * আটকে গেলে hint: TODO ৩ → @Component + @Scope("prototype")।  TODO ৫ → @Component + @Lazy।
- *                  TODO ৬ → Lecture 05-এর মতোই, AnnotationConfigApplicationContext(AppConfig.class)।
+ * আটকে গেলে hint: TODO ৩ → @Component + @Scope("prototype")। TODO ৫
+ * → @Component + @Lazy।
+ * TODO ৬ → Lecture 05-এর মতোই,
+ * AnnotationConfigApplicationContext(AppConfig.class)।
  *
- * ধাপ ১:  ShoppingCart #1 created          ┐ startup-এ: eager singleton-রা (Cashier, Catalog)
- *         Catalog created                  ┘ আর তাদের dependency। Cashier স্ক্যানে আগে আসে, আর
- *                                            সে ShoppingCart চায় — তাই #1 সবার আগে।
- *         --- context ready ---
- *         c1 == c2 : true                  ← singleton: একটাই অবজেক্ট
- *         ShoppingCart #2 created
- *         ShoppingCart #3 created
- *         s1 == s2 : false                 ← prototype: প্রতিবার নতুন
- *         Cashier checking out cart #1
- *         Cashier checking out cart #1
- *         ReportGenerator created (heavy!) ← lazy: কেউ চাইলে তখন
+ * ধাপ ১: ShoppingCart #1 created ┐ startup-এ: eager singleton-রা (Cashier,
+ * Catalog)
+ * Catalog created ┘ আর তাদের dependency। Cashier স্ক্যানে আগে আসে, আর
+ * সে ShoppingCart চায় — তাই #1 সবার আগে।
+ * --- context ready ---
+ * c1 == c2 : true ← singleton: একটাই অবজেক্ট
+ * ShoppingCart #2 created
+ * ShoppingCart #3 created
+ * s1 == s2 : false ← prototype: প্রতিবার নতুন
+ * Cashier checking out cart #1
+ * Cashier checking out cart #1
+ * ReportGenerator created (heavy!) ← lazy: কেউ চাইলে তখন
  *
- * ধাপ ২:  ShoppingCart #1 created একবারই, context ready-র আগে। s1 == s2 : true, cashier-ও #1।
+ * ধাপ ২: ShoppingCart #1 created একবারই, context ready-র আগে। s1 == s2 : true,
+ * cashier-ও #1।
  *
- * ধাপ ৩:  "ReportGenerator created (heavy!)" এবার "--- context ready ---"-এর আগে — eager singleton।
- *         শেষের getBean() শুধু তৈরি থাকা অবজেক্টটা ফেরত দেয়।
+ * ধাপ ৩: "ReportGenerator created (heavy!)" এবার "--- context ready ---"-এর আগে
+ * — eager singleton।
+ * শেষের getBean() শুধু তৈরি থাকা অবজেক্টটা ফেরত দেয়।
  *
- * ধাপ ৪:  Cashier eager singleton — startup-এই তৈরি হয়, আর constructor-এ ShoppingCart চায়, তাই container
- *         তখনই একটা (#1) বানিয়ে দেয়। prototype মানে "container থেকে চাইলে নতুন" — Cashier চেয়েছে
- *         একবারই (তৈরির সময়), তাই সারাজীবন #1-ই রাখে।
+ * ধাপ ৪: Cashier eager singleton — startup-এই তৈরি হয়, আর constructor-এ
+ * ShoppingCart চায়, তাই container
+ * তখনই একটা (#1) বানিয়ে দেয়। prototype মানে "container থেকে চাইলে নতুন" —
+ * Cashier চেয়েছে
+ * একবারই (তৈরির সময়), তাই সারাজীবন #1-ই রাখে।
  *
- * ধাপ ৫:  ক) startup-এ BeanCurrentlyInCreationException — "Is there an unresolvable circular reference?"
- *            A বানাতে B লাগে, B বানাতে A লাগে।
- *         খ) চলে: "CycleA created", তারপর "CycleB created"। @Lazy থাকায় A আসল B-র বদলে একটা proxy পায়,
- *            তাই A আগে তৈরি হতে পারে; তারপর B তৈরির সময় A তো রেডি।
+ * ধাপ ৫: ক) startup-এ BeanCurrentlyInCreationException —
+ * "Is there an unresolvable circular reference?"
+ * A বানাতে B লাগে, B বানাতে A লাগে।
+ * খ) চলে: "CycleA created", তারপর "CycleB created"। @Lazy থাকায় A আসল B-র বদলে
+ * একটা proxy পায়,
+ * তাই A আগে তৈরি হতে পারে; তারপর B তৈরির সময় A তো রেডি।
  */

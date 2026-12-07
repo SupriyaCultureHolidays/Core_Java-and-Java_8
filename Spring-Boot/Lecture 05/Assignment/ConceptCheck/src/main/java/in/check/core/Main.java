@@ -33,10 +33,17 @@ public class Main {
 
     public static void main(String[] args) {
         // TODO ৪: container চালু করো — ডান দিকে কোন ক্লাস, আর ভেতরে কী পাঠাচ্ছ? কেন?
+        ApplicationContext context = new AnnotationConfigApplicationContext("in.check.core");
+        
 
         System.out.println("--- context ready ---");
 
         // TODO ৬
+        OrderService orderService = context.getBean(OrderService.class);
+        orderService.placeOrder("iphone", 70000);
+
+        ReceiptPrinter receiptPrinter = context.getBean(ReceiptPrinter.class);
+        receiptPrinter.print("Book");
     }
 }
 
