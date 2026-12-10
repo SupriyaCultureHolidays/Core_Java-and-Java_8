@@ -1,0 +1,14 @@
+package in.check.boot.runner;
+
+import in.check.boot.service.OrderService;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.stereotype.Component;
+
+// TODO ৫: Bean বানাও + startup-এর পরে নিজে থেকে চলে এমন interface implement করো
+public class AppRunner {
+
+    // TODO ৫: OrderService field + constructor injection
+
+    // TODO ৫: interface-এর method লেখো। ভেতরে প্রথমে এই লাইন, তারপর placeOrder():
+    //     System.out.println("AppRunner.run() started");
+}
