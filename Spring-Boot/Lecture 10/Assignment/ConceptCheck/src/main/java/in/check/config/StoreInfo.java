@@ -11,12 +11,16 @@ public class StoreInfo {
 
     // TODO ৩: name ← property "store.name"
     // TODO ৪: city ← property "store.city", না থাকলে "Kolkata"
-    public StoreInfo(String name,
-                     String city) {
+    public StoreInfo(String name, String city) {
         this.name = name;
         this.city = city;
     }
 
-    public String getName() { return name; }
-    public String getCity() { return city; }
+    public String getName() {
+        return name;
+    }
+
+    public String getCity() {
+        return city;
+    }
 }
