@@ -33,16 +33,19 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 
 // TODO ১
+@SpringBootApplication
 public class BootCheckApplication {
 
     public static void main(String[] args) {
         System.out.println("main(): calling run()");
 
         // TODO ২
+        ConfigurableApplicationContext context = SpringApplication.run(BootCheckApplication.class, args);
+
 
         System.out.println("main(): run() returned");
         // TODO ২-এর পরে uncomment করো:
-        // System.out.println("Boot default executor present? " + context.containsBean("applicationTaskExecutor"));
+        System.out.println("Boot default executor present? " + context.containsBean("applicationTaskExecutor"));
     }
 }
 
