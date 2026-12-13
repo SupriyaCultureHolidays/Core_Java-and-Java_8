@@ -39,7 +39,8 @@ public class BookController {
     }
 
     // TODO ৭: GET /api/books/get/1  — id আসবে path থেকে
-    public ResponseEntity<Book> getBook(Long id) {
+    @GetMapping("get/{id}")
+    public ResponseEntity<Book> getBook(@PathVariable Long id) {
         Book book = bookService.getBook(id);
         if (book == null) {
             return ResponseEntity.notFound().build();
@@ -48,7 +49,8 @@ public class BookController {
     }
 
     // TODO ৭: PUT /api/books/update/1  — id path থেকে, নতুন মান JSON body থেকে
-    public ResponseEntity<Book> updateBook(Long id, Book req) {
+    @PutMapping("update/{id}")
+    public ResponseEntity<Book> updateBook(@PathVariable Long id,@RequestBody Book req) {
         Book book = bookService.updateBook(id, req);
         if (book == null) {
             return ResponseEntity.notFound().build();
@@ -56,8 +58,9 @@ public class BookController {
         return ResponseEntity.ok(book);
     }
 
+    @DeleteMapping("delete/{id}")
     // TODO ৭: DELETE /api/books/delete/1  — id path থেকে
-    public ResponseEntity<String> deleteBook(Long id) {
+    public ResponseEntity<String> deleteBook(@PathVariable Long id) {
         if (!bookService.deleteBook(id)) {
             return ResponseEntity.notFound().build();
         }

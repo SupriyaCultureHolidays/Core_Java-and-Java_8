@@ -4,9 +4,11 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 
 // TODO ৩: এই ক্লাস DB-র একটা table হবে
+@Entity
 public class Book {
 
     // TODO ৩: primary key
+    @Id
     private Long id;
     private String title;
     private String author;

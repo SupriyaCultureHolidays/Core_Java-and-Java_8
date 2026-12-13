@@ -6,6 +6,7 @@ import java.util.Map;
 import org.springframework.stereotype.Repository;
 
 // TODO ৩: data-র স্তরের Spring Bean বানাও
+@Repository
 public class BookRepository {
 
     // DB-র বদলে একটা Map (রেডি)

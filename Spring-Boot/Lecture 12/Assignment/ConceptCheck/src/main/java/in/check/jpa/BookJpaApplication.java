@@ -41,10 +41,12 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 
 // TODO ১
+@SpringBootApplication
 public class BookJpaApplication {
 
     public static void main(String[] args) {
         // TODO ২
+        SpringApplication.run(BookJpaApplication.class, args);
 
         System.out.println("Book API ready on http://localhost:8080");
     }

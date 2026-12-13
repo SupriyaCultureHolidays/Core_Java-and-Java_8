@@ -34,6 +34,4 @@ public class StudentController {
     // update student
 
     // delete student
-
-
 }
