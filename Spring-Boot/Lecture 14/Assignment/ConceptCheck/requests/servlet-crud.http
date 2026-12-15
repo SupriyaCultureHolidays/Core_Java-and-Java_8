@@ -1,0 +1,31 @@
+@baseUrl = http://localhost:8080/crud-app
+
+### Create a user — expect 201
+POST {{baseUrl}}/users?id=1&name=Ada%20Lovelace&email=ada%40example.com&mobile=9876543210
+
+### Duplicate id — expect 409
+POST {{baseUrl}}/users?id=1&name=Grace%20Hopper&email=grace%40example.com&mobile=9876543211
+
+### Missing required field — expect 400
+POST {{baseUrl}}/users?id=2&name=Alan%20Turing&email=alan%40example.com
+
+### Read all — expect 200 and a JSON array
+GET {{baseUrl}}/users
+
+### Read one — expect 200 and one JSON object
+GET {{baseUrl}}/users?id=1
+
+### Read a missing user — expect 404
+GET {{baseUrl}}/users?id=99
+
+### Update a user — expect 200 and the updated object
+PUT {{baseUrl}}/users?id=1&name=Ada%20Byron&email=ada%40example.com&mobile=9876543212
+
+### Update a missing user — expect 404
+PUT {{baseUrl}}/users?id=99&name=Nobody&email=none%40example.com&mobile=0000000000
+
+### Delete a user — expect 204 with no response body
+DELETE {{baseUrl}}/users?id=1
+
+### Read after delete — expect 404
+GET {{baseUrl}}/users?id=1
