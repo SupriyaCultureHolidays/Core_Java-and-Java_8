@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>in.check</groupId>
+    <artifactId>l14-concept-check</artifactId>
+    <version>1.0-SNAPSHOT</version>
+
+    <properties>
+        <maven.compiler.source>26</maven.compiler.source>
+        <maven.compiler.target>26</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <!-- লেকচারে: jakarta.servlet-api (scope provided) + আলাদা install করা Tomcat-এ WAR deploy।
+             এখানে: Tomcat নিজেই একটা library (embedded) — এর ভেতরেই Servlet API 6.1 আছে,
+             তাই আলাদা servlet-api dependency বা Tomcat install লাগে না। Spring Boot-ও ঠিক এটাই করে। -->
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-core</artifactId>
+            <version>11.0.27</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- .\mvnw.cmd -q compile exec:java  → Main চালায় -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.1</version>
+                <configuration>
+                    <mainClass>in.check.servlet.Main</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
