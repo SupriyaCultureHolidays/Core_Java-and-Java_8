@@ -1,0 +1,28 @@
+@baseUrl = http://localhost:8080/api/students
+
+### ধাপ ১ — আছে
+GET {{baseUrl}}/1
+
+### ধাপ ১/২ — নেই
+GET {{baseUrl}}/99
+
+### ধাপ ৪ — id সংখ্যা না
+GET {{baseUrl}}/abc
+
+### ধাপ ১ — ঠিক data
+POST {{baseUrl}}
+Content-Type: application/json
+
+{ "name": "Amit", "age": 22, "email": "amit@gmail.com" }
+
+### ধাপ ১/২/৩ — validation ভাঙে
+POST {{baseUrl}}
+Content-Type: application/json
+
+{ "name": "", "age": 15, "email": "wrong-email" }
+
+### ধাপ ৪ — age-এ text
+POST {{baseUrl}}
+Content-Type: application/json
+
+{ "name": "Amit", "age": "twenty", "email": "amit@gmail.com" }

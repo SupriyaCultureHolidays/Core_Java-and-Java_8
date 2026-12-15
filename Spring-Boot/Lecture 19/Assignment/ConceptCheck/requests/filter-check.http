@@ -1,0 +1,16 @@
+@baseUrl = http://localhost:8119
+
+### key সহ — 200 "Hello" + X-Request-ID header
+GET {{baseUrl}}/api/hello
+x-api-key: secret123
+
+### key ছাড়া — 401 JSON
+GET {{baseUrl}}/api/hello
+
+### ভুল key — 401 JSON
+GET {{baseUrl}}/api/hello
+x-api-key: wrong
+
+### Controller exception ছোড়ে — ধাপ ৪
+GET {{baseUrl}}/api/boom
+x-api-key: secret123
