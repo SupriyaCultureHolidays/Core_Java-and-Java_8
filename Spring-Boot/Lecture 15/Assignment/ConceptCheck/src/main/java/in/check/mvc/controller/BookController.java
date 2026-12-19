@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Map;
 
 // TODO ২ — REST controller, সব endpoint "/books" দিয়ে শুরু
+@RestController
+@RequestMapping("/books")
 public class BookController {
 
     // ছোট রাখার জন্য service/repository নেই — Map-ই "DB"
@@ -20,13 +22,15 @@ public class BookController {
     }
 
     // TODO ৩ — POST /books ; JSON body থেকে Book বানাও
-    public ResponseEntity<Book> create(/* TODO ৩ */ Book book) {
+    @PostMapping
+    public ResponseEntity<Book> create(@RequestBody Book book) {
         books.put(book.getId(), book);
         return ResponseEntity.status(201).body(book);
     }
 
     // TODO ৪ — GET /books/1 ; URL-এর {id} অংশটা id-তে বসাও (নাম লিখে দিও)
-    public ResponseEntity<Book> getOne(/* TODO ৪ */ Long id) {
+    @GetMapping("/{id}")
+    public ResponseEntity<Book> getOne(@PathVariable("id") Long id) {
         Book book = books.get(id);
         if (book == null) {
             return ResponseEntity.notFound().build();
@@ -35,7 +39,8 @@ public class BookController {
     }
 
     // TODO ৫ — GET /books?author=fowler ; query থেকে author (নাম লিখে দিও)
-    public List<Book> getAll(/* TODO ৫ */ String author) {
+    @GetMapping("")
+    public List<Book> getAll(@RequestParam("author") String author) {
         List<Book> result = new ArrayList<>();
         for (Book b : books.values()) {
             if (b.getAuthor().equalsIgnoreCase(author)) result.add(b);

@@ -62,9 +62,14 @@ public class Main {
         tomcat.getConnector();
         Context context = tomcat.addContext("", new File(".").getAbsolutePath());
 
-        // TODO ৬
+        // TODO ৬ — web IoC container বানাও, WebConfig register করো
+        AnnotationConfigWebApplicationContext springContext = new AnnotationConfigWebApplicationContext();
+        springContext.register(WebConfig.class);
 
-        // TODO ৭
+        // TODO ৭ — DispatcherServlet বানাও, Tomcat-এ add করো, "/"-এ map করো
+        DispatcherServlet dispatcherServlet = new DispatcherServlet(springContext);
+        Tomcat.addServlet(context, "dispatcherServlet", dispatcherServlet).setLoadOnStartup(1);
+        context.addServletMappingDecoded("/", "dispatcherServlet");
 
         tomcat.start();
         System.out.println("Tomcat started on port " + PORT);
