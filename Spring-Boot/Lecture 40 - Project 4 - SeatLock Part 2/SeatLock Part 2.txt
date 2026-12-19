@@ -1,0 +1,308 @@
+==========================================================================
+ PROJECT 4 : SeatLock Part 2 - Security, OAuth, Testing, Deployment
+ Build after: LECTURE 40   (covers Lecture 35-40)
+==========================================================================
+
+Rule: no code is given here. You write everything yourself. When stuck:
+lecture notes first, then official docs, then AI.
+
+Prerequisite: Project 3 is complete
+("Lecture 34 - Project 3 - SeatLock/SeatLock.txt").
+Keep writing code in the Project 3 folder. This folder only holds
+this spec file (and your NOTES.txt).
+This is NOT a new project. You turn SeatLock into something you can put
+on your resume, demo live, and defend in an interview.
+
+Time: 2 weeks (2-3 hours a day).
+
+--------------------------------------------------------------------------
+0. GOAL
+--------------------------------------------------------------------------
+At the end of this part, SeatLock must:
+  - authenticate real users (email + password, and Google login)
+  - authorize every endpoint by role AND by ownership
+  - have tests you trust enough to refactor without fear
+  - run with one command (docker compose up) and be deployed publicly
+    with a working Swagger UI
+
+--------------------------------------------------------------------------
+1. WHICH LECTURE IS USED WHERE
+--------------------------------------------------------------------------
+  L35     Spring Security
+          -> Security filter chain, JWT auth, password hashing, roles,
+             method security, 401/403 handling
+  L36-38  Practical project
+          -> Follow the lecture project in its own folder first. Then
+             compare it with SeatLock (see section 5).
+  L39     OAuth 2.0
+          -> "Login with Google", linking to existing accounts
+  L40     Testing
+          -> Unit, slice, integration and concurrency tests
+
+--------------------------------------------------------------------------
+2. SETUP
+--------------------------------------------------------------------------
+New dependencies (check exact names for your Boot version):
+  Spring Security
+  OAuth2 Client
+  A JWT library (jjwt, or Spring's OAuth2 Resource Server with its JWT
+    support. Pick one and know why.)
+  Spring Boot Actuator
+  springdoc-openapi (Swagger UI)
+  Testcontainers (PostgreSQL module + JUnit integration)
+  JaCoCo Maven plugin (coverage report)
+  (spring-boot-starter-test and spring-security-test for tests)
+
+Secrets (JWT signing key, Google client id/secret, DB password):
+  ONLY from environment variables. Nothing secret in application.yml
+  or in git. Add a .env.example file with dummy values.
+
+--------------------------------------------------------------------------
+3. AUTHENTICATION  (L35)
+--------------------------------------------------------------------------
+- Delete the temporary X-User-Id header. The current user now comes from
+  the SecurityContext. The services do not change (they already receive
+  a userId parameter, as Project 3 required).
+- User gets: passwordHash (BCrypt), authProvider (LOCAL, GOOGLE),
+  failedLoginAttempts, lockedUntil.
+
+Endpoints:
+  POST /auth/register   name, email, password (strength validation)
+  POST /auth/login      returns: accessToken (15 min), refreshToken (7 days)
+  POST /auth/refresh    refresh token rotation: the old token becomes
+                        invalid, a new pair is issued
+  POST /auth/logout     revokes the refresh token
+  GET  /auth/me
+
+Rules:
+  S1. Stateless: SessionCreationPolicy.STATELESS, CSRF disabled. Know
+      exactly why it is safe to disable CSRF here, and when it is NOT.
+  S2. Write the JWT filter yourself and place it at the right position
+      in the security filter chain. Explain the position.
+  S3. Refresh tokens are stored in the DB as a HASH (never plain text),
+      with expiresAt and revoked. Reusing an already rotated refresh
+      token revokes ALL tokens of that user (token theft detection).
+  S4. Account lockout: 5 failed logins -> locked for 15 minutes. Login
+      error messages must not reveal whether the email exists.
+  S5. 401 and 403 responses use the SAME error JSON shape as the rest of
+      the API (custom AuthenticationEntryPoint and AccessDeniedHandler).
+      Remember from ShelfWise Part 2 why @RestControllerAdvice cannot do
+      this.
+  S6. CORS configured for one frontend origin taken from config. No "*".
+  S7. The RequestIdFilter and the audit aspect keep working. Audit entries
+      now record the real user id from the SecurityContext.
+
+--------------------------------------------------------------------------
+4. AUTHORIZATION  (L35)
+--------------------------------------------------------------------------
+URL level (in the SecurityFilterChain):
+  public        POST /auth/**, GET /events/**, Swagger, /actuator/health
+  ADMIN only    /admin/**, /actuator/** (except health)
+  authenticated everything else
+
+Method level (@PreAuthorize), with ownership checks:
+  A1. Only the venue's organizer or an ADMIN can edit the venue, add
+      seats, or create / publish / cancel its events. Implement the
+      check as a bean method used inside @PreAuthorize, e.g.
+      "@venueSecurity.isOwner(#venueId, authentication)".
+  A2. A user can only see, confirm and cancel their OWN bookings.
+      Accessing someone else's booking -> 404, not 403. Explain why 404
+      is the better answer here.
+  A3. Reports: ADMIN sees everything. An ORGANIZER sees only their own
+      events' reports.
+  A4. Only ADMIN can change roles: PATCH /admin/users/{id}/role
+  A5. Remove the manual role checks from Project 3's services. Security is
+      now declarative.
+
+Test every rule above with a request in requests.http, for every role:
+anonymous, USER, ORGANIZER (owner), ORGANIZER (not owner), ADMIN.
+
+--------------------------------------------------------------------------
+5. PRACTICAL PROJECT COMPARISON  (L36-38)
+--------------------------------------------------------------------------
+- Build the lecture's practical project in its own folder, following
+  along. Do not copy it into SeatLock.
+- Then write a COMPARISON section in NOTES.txt:
+    * 5 things the lecture project does better than SeatLock
+    * 3 things SeatLock does better
+    * What you changed in SeatLock because of this, with the commit hashes
+- This is a code review of your own work, a skill interviewers test
+  directly.
+
+--------------------------------------------------------------------------
+6. OAUTH 2.0  (L39)
+--------------------------------------------------------------------------
+- "Login with Google" through Spring Security's OAuth2 client.
+- Flow: the browser goes to Google -> comes back to your app -> you find
+  or create the User -> you issue YOUR OWN access + refresh tokens (the
+  same ones as /auth/login). The rest of the API does not care how the
+  user logged in.
+- Account linking: if a LOCAL user with the same VERIFIED email exists,
+  link the accounts instead of creating a duplicate. If the email is not
+  verified by Google, do NOT link. Find out why that would be a security
+  hole.
+- How to return the tokens to a frontend after the redirect: pick one
+  approach (redirect with a short-lived one-time code that the frontend
+  exchanges, or an HttpOnly cookie) and write down why. Do NOT put the
+  access token in the redirect URL query string. Know why.
+- Bonus: add GitHub as a second provider with almost no new code.
+
+Make a tiny test page (a single static HTML file served by the app, dev
+profile only) with a "Login with Google" button and a "Call /auth/me"
+button, so you can demo the flow. This is the only frontend allowed.
+
+--------------------------------------------------------------------------
+7. TESTING  (L40)
+--------------------------------------------------------------------------
+Unit tests (JUnit 5 + Mockito, no Spring context):
+  - BookingService: hold all-or-nothing, the R6 limit, expiry,
+    confirm success/failure, cancel 24h rule. Inject a fixed Clock (same
+    idea as ShelfWise) so the time rules are testable.
+  - Price calculation and tier selection (R2).
+  - JWT service: create, parse, expired token, tampered token.
+
+Slice tests:
+  - @WebMvcTest for BookingController and EventController:
+      validation errors, the error JSON shape, status codes,
+      and security: anonymous -> 401, wrong role -> 403, owner -> 200.
+      Use spring-security-test (e.g. a mock user / a JWT post-processor).
+  - @DataJpaTest with Testcontainers PostgreSQL (NOT H2. Know why H2 can
+    hide bugs):
+      the Specifications search, the overlap query (R3), the expired
+      bookings query, and an assertion on the NUMBER of SQL queries for
+      the seat map (use Hibernate statistics).
+
+Integration tests (@SpringBootTest + Testcontainers):
+  - Full flow: register -> login -> organizer creates venue + event ->
+    publish -> user holds -> confirms -> booking CONFIRMED.
+  - Payment failure: PaymentAttemptLog survives the rollback (T3 from
+    Project 3, now proven by a test).
+  - Concurrency: 20 threads hold the same seat at the same time ->
+    exactly 1 success. (ExecutorService + CountDownLatch.)
+  - Refresh token reuse -> all tokens of that user revoked.
+
+Rules:
+  - Tests must not depend on each other or on execution order.
+  - Every test name says the behaviour: e.g.
+    "hold_fails_and_releases_nothing_when_one_seat_is_taken"
+  - JaCoCo report: aim for 80%+ line coverage on the service packages.
+    Do not chase 100% on DTOs and config.
+  - mvn verify runs everything and passes from a clean checkout.
+
+--------------------------------------------------------------------------
+8. PRODUCTION POLISH + DEPLOYMENT
+--------------------------------------------------------------------------
+- Multi-stage Dockerfile (build stage with Maven, run stage with a small
+  JRE image, non-root user).
+- docker-compose.yml: app + Postgres. "docker compose up" = full system.
+- Actuator: health (with DB check) public, everything else ADMIN only.
+- Swagger UI with a JWT "Authorize" button, every endpoint documented
+  with its error responses.
+- Structured logs in prod (JSON) with the requestId and userId in every
+  line.
+- GitHub Actions: on every push, run mvn verify (Testcontainers works on
+  GitHub's runners).
+- Deploy to a free host (Render / Railway / Fly.io) with a managed
+  Postgres. The live Swagger URL goes into the README and your resume.
+
+--------------------------------------------------------------------------
+9. PHASE BY PHASE PLAN
+--------------------------------------------------------------------------
+Week 1
+  Day 1-2 (L35) Register / login / JWT filter, remove X-User-Id
+  Day 3   Refresh rotation, logout, lockout, 401/403 JSON
+  Day 4   URL + method authorization, ownership checks (A1-A5)
+  Day 5   (L36-38) Lecture practical project + comparison notes
+  Day 6   (L39) Google login, account linking, test page
+
+Week 2
+  Day 7-8 (L40) Unit tests + @WebMvcTest
+  Day 9   @DataJpaTest + Testcontainers, query count tests
+  Day 10  Integration + concurrency tests, JaCoCo
+  Day 11  Dockerfile, compose, actuator, Swagger
+  Day 12  GitHub Actions, deployment
+  Day 13  README, resume bullets, final checklist
+
+--------------------------------------------------------------------------
+10. DONE CHECKLIST
+--------------------------------------------------------------------------
+[ ] No endpoint (except the public ones) works without a valid token
+[ ] Expired / tampered token -> 401 in the standard error JSON
+[ ] USER calling an ORGANIZER endpoint -> 403 in the standard error JSON
+[ ] Organizer B cannot touch organizer A's venue or events
+[ ] User B gets 404 for user A's booking
+[ ] Refresh rotation works, and reusing an old refresh token kills all
+    sessions of that user
+[ ] 5 wrong passwords -> account locked for 15 minutes
+[ ] Google login creates a user, or links to the existing verified one
+[ ] Passwords stored as BCrypt hashes, refresh tokens stored as hashes
+[ ] Zero secrets in git (search the history to confirm)
+[ ] mvn verify passes from a clean clone, Testcontainers included
+[ ] Service-layer coverage 80%+ (JaCoCo report)
+[ ] The concurrency test passes 10 runs in a row
+[ ] docker compose up -> the full system runs
+[ ] GitHub Actions is green
+[ ] Live deployed URL with working Swagger + JWT Authorize
+[ ] README: features, architecture diagram, ER diagram, how to run,
+    how to test, 5+ design decisions with reasons, the live link
+
+--------------------------------------------------------------------------
+11. DO NOT
+--------------------------------------------------------------------------
+- Do not store JWTs in the database (refresh tokens yes, access tokens no).
+- Do not put roles or sensitive data you cannot afford to leak in the JWT
+  payload (it is only base64, not encrypted).
+- Do not use H2 for tests.
+- Do not build a React frontend now. You already know React. A test page
+  is enough. The time goes into backend depth.
+- Do not start microservices / Redis / Kafka until this checklist is
+  fully green.
+
+--------------------------------------------------------------------------
+12. INTERVIEW QUESTIONS
+--------------------------------------------------------------------------
+1.  Walk through the Spring Security filter chain for one JWT request.
+    Where does your filter sit and why?
+2.  Authentication vs authorization. Where does each happen in your code?
+3.  Session-based vs JWT auth: trade-offs. How do you "log out" a JWT?
+4.  Why refresh token rotation? How does reuse detection work?
+5.  Why is CSRF protection unnecessary for your API, and when would you
+    need it again?
+6.  How does @PreAuthorize work internally? (Hint: the same thing as
+    @Transactional and your @Auditable.)
+7.  OAuth 2.0 authorization code flow: explain each step. Where does
+    PKCE fit?
+8.  OAuth vs OpenID Connect: what does the ID token add?
+9.  Why is account linking on an unverified email dangerous?
+10. Unit vs slice vs integration test: what does each one catch that the
+    others miss?
+11. @MockBean / @MockitoBean vs @Mock: what is the difference and the
+    cost?
+12. Why Testcontainers instead of H2?
+13. How did you test the double-booking protection?
+14. Your full 2-minute project pitch: problem, architecture, the
+    hardest bug you hit, and how you fixed it.
+
+--------------------------------------------------------------------------
+RESUME BULLETS (write your own versions with YOUR real numbers)
+--------------------------------------------------------------------------
+- "Built an event ticket booking API (Spring Boot, JPA, PostgreSQL) with
+  seat holds, expiry and payment rollback; prevented double booking under
+  concurrent load with optimistic locking (verified with N-thread tests)."
+- "Cut the seat map endpoint from N+1 to 2 queries using entity graphs
+  and projections; bulk seat creation X times faster with JDBC batching."
+- "Implemented JWT auth with refresh token rotation and reuse detection,
+  Google OAuth login, and ownership-based method security."
+- "80%+ service coverage with JUnit, Mockito and Testcontainers; CI on
+  GitHub Actions; Dockerized and deployed."
+
+--------------------------------------------------------------------------
+AFTER THE COURSE (phase 2, only when everything above is done)
+--------------------------------------------------------------------------
+- Redis: cache the event listing and the seat map, and handle cache
+  invalidation on booking.
+- Kafka / RabbitMQ: a "BookingConfirmed" event -> a separate notification
+  service (your first real microservice split).
+- Idempotency keys on confirm (safe retries of payments).
+- Observability: Micrometer metrics + Prometheus + Grafana.
+==========================================================================

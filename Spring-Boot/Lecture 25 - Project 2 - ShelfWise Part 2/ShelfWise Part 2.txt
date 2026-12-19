@@ -1,0 +1,290 @@
+==========================================================================
+ PROJECT 2 : ShelfWise Part 2 - Filters, Interceptors, AOP
+ Build after: LECTURE 25   (covers Lecture 19-25)
+==========================================================================
+
+Rule: no code is given here. You write everything yourself. When stuck:
+lecture notes first, then official docs, then AI.
+
+Prerequisite: Project 1 is complete
+("Lecture 18 - Project 1 - ShelfWise/ShelfWise.txt").
+Keep writing code in the Project 1 folder. This folder only holds
+this spec file (and your NOTES.txt for the experiments).
+This is NOT a new project. You add a cross-cutting layer to ShelfWise.
+That is how these features are used in real jobs: on an existing codebase,
+without touching the business logic.
+
+Time: 4-6 days (2-3 hours a day).
+
+--------------------------------------------------------------------------
+0. GOAL
+--------------------------------------------------------------------------
+Add logging, tracing, protection, rate limiting, auditing and metrics to
+ShelfWise WITHOUT editing a single line inside the controllers or the
+service business logic.
+
+At the end, you must be able to explain exactly where each of these
+three layers sits in the request flow, and why you picked each one:
+
+  Client
+    -> Tomcat
+      -> FILTER chain           (servlet level, before Spring MVC)
+        -> DispatcherServlet
+          -> INTERCEPTOR preHandle
+            -> Controller
+              -> Service  <---- AOP proxy wraps this
+            <- Controller
+          <- INTERCEPTOR postHandle / afterCompletion
+      <- FILTER chain (after chain.doFilter returns)
+    <- Client
+
+--------------------------------------------------------------------------
+1. WHICH LECTURE IS USED WHERE
+--------------------------------------------------------------------------
+  L19-20  Filters
+          -> Request ID, request logging, API key check, filter ordering,
+             URL patterns, FilterRegistrationBean
+  L21     Interceptors
+          -> Execution time, maintenance mode, rate limiting,
+             include/exclude path patterns
+  L22     AOP introduction
+          -> Aspect, Advice, Pointcut, JoinPoint, proxy concept
+  L23-25  AOP in depth
+          -> @Around, @AfterThrowing, @AfterReturning, custom annotation,
+             pointcut expressions, aspect ordering, self-invocation
+
+--------------------------------------------------------------------------
+2. SETUP
+--------------------------------------------------------------------------
+- Add the dependency: Spring Boot Starter AOP
+  (check the name on start.spring.io / Maven Central for your Boot version)
+- New packages:
+    filter
+    interceptor
+    aspect
+    audit        (audit model, in-memory audit store, annotation)
+    admin        (admin controller + DTOs)
+- New config properties under prefix "shelfwise.web":
+    api-key
+    slow-request-threshold-ms   (default 500)
+    rate-limit.borrow-per-minute (default 5)
+    maintenance.enabled         (default false)
+  Bind them with @ConfigurationProperties, same as Project 1.
+
+--------------------------------------------------------------------------
+3. FILTERS  (L19-20)
+--------------------------------------------------------------------------
+F1. RequestIdFilter  (order: FIRST)
+    - If the request has an "X-Request-Id" header, use it. Otherwise
+      generate a UUID.
+    - Put it in the SLF4J MDC under key "requestId".
+    - Add it to the response header "X-Request-Id".
+    - ALWAYS remove it from the MDC at the end (finally block).
+      Find out why: Tomcat reuses threads.
+    - Change the log pattern (in application.yml) so every log line
+      shows the requestId.
+    - Add "requestId" to your error response JSON from Project 1.
+
+F2. RequestLoggingFilter  (order: SECOND)
+    - Log one line per request: method, URI, query string, response
+      status, duration in ms, client IP.
+    - In the "dev" profile ONLY, also log the request body for
+      POST/PUT/PATCH. The body stream can only be read once. Find out
+      how ContentCachingRequestWrapper solves this.
+    - Skip logging for /actuator/** and favicon.ico (if present).
+
+F3. ApiKeyFilter  (order: THIRD, only on /api/v1/admin/*)
+    - Requires the header "X-API-KEY" to match the configured key.
+    - Missing or wrong key -> 401 with the SAME error JSON shape as
+      Project 1.
+    - IMPORTANT experiment: throw your custom exception from this filter
+      and see if @RestControllerAdvice catches it. It will not. Write
+      down why, then write the JSON error response yourself from inside
+      the filter.
+
+Rules:
+    - Register F2 and F3 with FilterRegistrationBean (explicit order + URL
+      pattern). Register F1 with @Component + @Order. Know the
+      difference between the two approaches.
+    - Extend OncePerRequestFilter for all three. Find out what problem
+      it solves compared to plain Filter.
+
+--------------------------------------------------------------------------
+4. INTERCEPTORS  (L21)
+--------------------------------------------------------------------------
+I1. ExecutionTimeInterceptor  (all /api/**)
+    - preHandle: save the start time as a request attribute.
+    - afterCompletion: log the controller class + method name (from the
+      HandlerMethod) and the time taken.
+    - If the time is above slow-request-threshold-ms, log at WARN level.
+    - Compare the time with F2's time. Why are they different?
+
+I2. MaintenanceModeInterceptor  (all /api/** EXCEPT /api/v1/admin/**)
+    - When maintenance mode is ON: block POST/PUT/PATCH/DELETE with 503
+      and the standard error JSON. GET still works.
+    - Keep the flag in a singleton bean (AtomicBoolean), initialised
+      from config.
+    - It must be switchable at runtime, without restarting the app:
+        POST /api/v1/admin/maintenance   body: { "enabled": true }
+
+I3. BorrowRateLimitInterceptor  (only POST /api/v1/loans)
+    - Max N borrow requests per client IP per minute (fixed window).
+    - Above the limit -> 429 Too Many Requests, plus a "Retry-After"
+      header in seconds.
+    - Store the counters in a ConcurrentHashMap. Think about this:
+      what stops this map from growing forever? Add cleanup of old
+      windows.
+
+Rules:
+    - Register all interceptors in one WebMvcConfigurer class, using
+      addPathPatterns / excludePathPatterns.
+    - preHandle returning false must ALWAYS write a response. Never
+      leave the client with an empty 200.
+
+--------------------------------------------------------------------------
+5. AOP  (L22-25)
+--------------------------------------------------------------------------
+A1. ServiceTimingAspect  (@Around)
+    - Pointcut: every public method in the service.impl package.
+    - Logs: ClassName.methodName(args) -> took X ms.
+    - Use a NAMED @Pointcut method and reuse it, not a copy-pasted
+      expression string.
+    - Must re-throw the original exception, not swallow it or wrap it.
+
+A2. ExceptionLoggingAspect  (@AfterThrowing)
+    - On any exception thrown from the service layer:
+        BusinessRuleViolationException / DuplicateResourceException /
+        ResourceNotFoundException -> log at INFO (expected)
+        anything else                -> log at ERROR with the stack trace
+    - The requestId from the MDC must appear in the log automatically.
+
+A3. Custom annotation @Auditable(action = "...")
+    - Create the annotation yourself (decide the retention and target,
+      and know why).
+    - Put it on: borrow, return, member deactivate, book delete.
+    - An @Around aspect bound to the annotation saves an AuditEntry:
+        id, timestamp, action, requestId, arguments (as a string),
+        outcome (SUCCESS / FAILED), failureReason (if failed),
+        durationMs
+    - The audit entry must be saved EVEN WHEN the method throws, and the
+      exception must still reach the client exactly as before.
+    - Store it in an in-memory audit store (thread-safe, max 1000
+      entries, oldest dropped first).
+    - GET /api/v1/admin/audit?action=BORROW&outcome=FAILED&page=0&size=20
+
+A4. StatsAspect  (@AfterReturning)
+    - After a successful borrow / return, increment counters:
+        totalBorrows, totalReturns, totalFinesCollected
+    - GET /api/v1/admin/stats returns them, plus the current number of
+      active loans and overdue loans (from the service).
+    - Counters must be thread-safe (AtomicLong / LongAdder: which one,
+      and why?).
+
+A5. Aspect ordering
+    - A1 (timing) and A3 (audit) both wrap borrow(). Use @Order to make
+      timing the OUTERMOST one. Then swap the order and observe what
+      changes in the measured time. Write down the result.
+
+A6. Pointcut expression practice
+    Write one pointcut of each kind and test that it matches what you
+    expect (log something and check):
+      - execution(...) with a specific return type
+      - within(...)
+      - @annotation(...)
+      - args(...) : a method whose first argument is a Long
+      - two pointcuts combined with && and with !
+
+--------------------------------------------------------------------------
+6. MANDATORY EXPERIMENTS  (write the results in NOTES.txt)
+--------------------------------------------------------------------------
+E1. Self-invocation trap
+    Inside LoanServiceImpl, make a public method call another @Auditable
+    method of the SAME class through "this". Is it audited? No. Explain
+    why, using the word "proxy". Then fix it in two different ways and
+    say which one you prefer.
+    (This exact problem will come back with @Transactional in Project 3.)
+
+E2. Proxy type
+    Log the class name of the injected LoanService bean, with and without
+    the aspect applied. What do you see? JDK dynamic proxy or CGLIB?
+    When does Spring use which?
+
+E3. Where does the exception go?
+    Throw the same RuntimeException from (a) a filter, (b) an interceptor
+    preHandle, (c) the controller, (d) the service. For each one: does
+    @RestControllerAdvice catch it? What does the client get?
+    Put the answers in a table.
+
+E4. Order of everything
+    Add one log line in each filter (before and after chain.doFilter),
+    each interceptor method, the controller, and each aspect. Make one
+    borrow request and paste the log order. Compare it with the diagram
+    in section 0.
+
+E5. private / final / static methods
+    Put @Auditable on a private method and on a final method. Does
+    the aspect run? Why not?
+
+--------------------------------------------------------------------------
+7. PHASE BY PHASE PLAN
+--------------------------------------------------------------------------
+Day 1 (after L19-20) : F1, F2, MDC log pattern, requestId in error JSON
+Day 2                : F3, filter ordering, experiment E3 (a)
+Day 3 (after L21)    : I1, I2, I3, WebMvcConfigurer, E3 (b)
+Day 4 (after L22-23) : A1, A2, named pointcuts, E2
+Day 5 (after L24-25) : A3, A4, admin endpoints, A5, A6
+Day 6                : E1, E4, E5, NOTES.txt, checklist
+
+--------------------------------------------------------------------------
+8. DONE CHECKLIST
+--------------------------------------------------------------------------
+[ ] Every response has an X-Request-Id header
+[ ] Sending your own X-Request-Id returns the same value back
+[ ] Every log line of one request shows the same requestId
+[ ] The error JSON contains the requestId
+[ ] The request body is logged in dev, and not logged in prod
+[ ] /api/v1/admin/** without an API key -> 401 in the standard JSON shape
+[ ] A slow request (add a temporary sleep) logs a WARN
+[ ] Maintenance ON -> POST /books gives 503, GET /books gives 200
+[ ] Maintenance can be toggled at runtime without a restart
+[ ] 6th borrow in 1 minute from the same IP -> 429 + Retry-After
+[ ] A failed borrow (limit crossed) appears in the audit log as FAILED,
+    and the client still gets the same 409 as before
+[ ] /admin/stats numbers are correct after 5 borrows + 2 returns
+[ ] ZERO lines changed inside controller methods or service business
+    logic (check with git diff, only annotations added)
+[ ] NOTES.txt has the answers for E1-E5
+[ ] The requests.http / Postman collection has the new cases
+
+--------------------------------------------------------------------------
+9. DO NOT
+--------------------------------------------------------------------------
+- Do not use Spring Security here. API key = a simple filter (L35 later).
+- Do not use Bucket4j or any rate-limit library. Write it yourself.
+- Do not put logging calls inside the service methods. That is the whole
+  point of AOP.
+- Do not catch and hide exceptions inside aspects.
+
+--------------------------------------------------------------------------
+10. INTERVIEW QUESTIONS (answer them out loud at the end)
+--------------------------------------------------------------------------
+1. Filter vs Interceptor vs AOP: give one use case where each one is the
+   right choice, and the wrong choice.
+2. Why does @RestControllerAdvice not catch exceptions thrown in a filter?
+3. What is OncePerRequestFilter, and when does a normal filter run twice?
+4. What is MDC, and why must you clear it?
+5. How does Spring AOP work internally? JDK dynamic proxy vs CGLIB.
+6. Why does self-invocation bypass the aspect? How do you fix it?
+7. Spring AOP vs AspectJ: what can AspectJ do that Spring AOP cannot?
+8. @Around vs @Before + @After: when do you NEED @Around?
+9. What happens if an @Around advice forgets to call proceed()?
+10. Spring Security is built as a filter chain. Based on this project,
+    guess why it is a filter and not an interceptor.
+
+--------------------------------------------------------------------------
+NEXT
+--------------------------------------------------------------------------
+After Lecture 34: Project 3 - SeatLock (see the folder
+"Lecture 34 - Project 3 - SeatLock"). You will carry over the request ID filter, the timing
+interceptor and the audit aspect from here.
+==========================================================================

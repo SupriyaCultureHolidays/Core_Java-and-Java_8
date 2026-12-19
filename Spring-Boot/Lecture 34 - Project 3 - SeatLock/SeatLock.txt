@@ -1,0 +1,472 @@
+==========================================================================
+ PROJECT 3 : SeatLock - Event Ticket Booking API
+ Build after: LECTURE 34   (covers Lecture 26-34)  <-- THE MAIN PROJECT
+==========================================================================
+
+Rule: no code is given here. You write everything yourself, starting
+from project init. When stuck: lecture notes first, then official docs,
+then AI.
+
+This is the project that goes on your resume. Project 4 (after Lecture 40)
+will add security, OAuth, tests and deployment to THIS same codebase.
+Build it as if it will go to production.
+
+Time: 2-3 weeks (2-3 hours a day).
+
+--------------------------------------------------------------------------
+0. GOAL
+--------------------------------------------------------------------------
+A ticket booking backend for events (concerts, stand-up shows, talks).
+Organizers create venues and events. Users pick specific seats, the seats
+are HELD for a few minutes, the user pays, and the seats become BOOKED.
+
+Why this domain: it forces every hard persistence problem into the open.
+  - Many related entities          -> JPA relationships
+  - Search with many filters       -> Spring Data, Specifications
+  - Two users clicking one seat    -> transactions, locking
+  - Payment fails halfway          -> rollback, propagation
+  - Listing pages loading slowly   -> N+1, fetch strategies
+  - Reports over lots of data      -> plain JDBC / JdbcTemplate
+
+Interviewers for Java backend roles ask about exactly these things.
+
+--------------------------------------------------------------------------
+1. WHICH LECTURE IS USED WHERE
+--------------------------------------------------------------------------
+  L26     JDBC
+          -> Reports module written with plain JDBC first
+  L27     Spring JDBC
+          -> Same reports rewritten with JdbcTemplate; seat bulk insert
+             with batchUpdate
+  L28-29  Hibernate + internals
+          -> Entity mapping, persistence context, entity states, dirty
+             checking, first-level cache, flush
+  L30-31  JPA relationships
+          -> The full domain model (section 4)
+  L32     Spring Data JPA
+          -> Repositories, derived queries, @Query, paging,
+             Specifications, projections, entity graphs
+  L33-34  Transactions
+          -> Hold / confirm / cancel flow, locking, propagation,
+             isolation, rollback rules
+
+--------------------------------------------------------------------------
+2. PROJECT INIT
+--------------------------------------------------------------------------
+start.spring.io:
+  Project      : Maven
+  Language     : Java
+  Spring Boot  : default stable version
+  Java         : 21 (17 is also fine)
+  Artifact     : seatlock
+  Dependencies : Spring Web
+                 Validation
+                 Spring Data JPA
+                 JDBC API
+                 PostgreSQL Driver   (MySQL is fine if you prefer it)
+                 Spring Boot DevTools
+                 Lombok (optional)
+                 Spring Boot Starter AOP
+
+Database:
+  - Run PostgreSQL in Docker with a docker-compose.yml in the project
+    root (database name, user, password from environment variables).
+  - dev profile : ddl-auto = update at first. Once the model is stable,
+    switch to "validate" and manage the schema with Flyway (add the
+    Flyway dependency). Learning Flyway is part of this project.
+  - Set spring.jpa.open-in-view = false from DAY ONE. Find out what it
+    does and why the default hides bugs.
+  - In dev, turn on SQL logging with bind parameters, so you can SEE
+    every query Hibernate runs. You will need this for the N+1 work.
+
+Package structure: feature-based this time (not layer-based):
+  com.<your-name>.seatlock
+    ├── common        (exception handler, error DTO, base entity, util)
+    ├── config
+    ├── web           (filters, interceptors: carried over from ShelfWise)
+    ├── audit         (audit aspect: carried over from ShelfWise)
+    ├── user
+    ├── venue         (Venue, Seat)
+    ├── event         (Event, Category, PriceTier, EventSeat)
+    ├── booking       (Booking, BookingItem)
+    ├── payment       (Payment, mock payment gateway)
+    └── report        (JDBC based reports)
+  Inside each feature: entity, repository, service, controller, dto, mapper.
+
+Carry over from ShelfWise: global exception handler + error JSON,
+RequestIdFilter, ExecutionTimeInterceptor, @Auditable aspect (the audit
+store now goes to a DB table instead of memory).
+
+--------------------------------------------------------------------------
+3. ACTORS
+--------------------------------------------------------------------------
+There is no real login yet (that comes in Part 2, L35). For now, pass the
+acting user in a header "X-User-Id" and read it with a small resolver /
+interceptor. Make it easy to replace later: the services must receive the
+user id as a parameter and never read the header themselves.
+
+Roles (stored on User, enforced manually for now):
+  USER       books tickets
+  ORGANIZER  owns venues and events
+  ADMIN      everything, plus reports
+
+--------------------------------------------------------------------------
+4. DOMAIN MODEL  (L28-31)
+--------------------------------------------------------------------------
+All entities extend a BaseEntity (@MappedSuperclass):
+  id, createdAt, updatedAt (filled automatically by JPA auditing)
+
+User
+  name, email (unique), role (enum), active
+
+Venue
+  name, city, address
+  organizer           ManyToOne -> User
+  seats               OneToMany -> Seat  (cascade ALL, orphanRemoval)
+
+Seat                  (physical seat, belongs to the venue forever)
+  venue               ManyToOne -> Venue
+  section             e.g. "A", "BALCONY"
+  rowLabel, number
+  unique constraint on (venue, section, rowLabel, number)
+
+Category
+  name (unique)       e.g. MUSIC, COMEDY, TECH
+
+Event
+  title, description, startsAt, endsAt, status (DRAFT, PUBLISHED,
+  CANCELLED, COMPLETED)
+  venue               ManyToOne -> Venue
+  organizer           ManyToOne -> User
+  categories          ManyToMany -> Category  (join table)
+  priceTiers          OneToMany -> PriceTier
+
+PriceTier
+  event               ManyToOne -> Event
+  name                e.g. "VIP", "REGULAR"
+  price               BigDecimal
+  sections            which seat sections this tier covers
+                      (@ElementCollection)
+
+EventSeat             (the inventory: one row per seat per event)
+  event               ManyToOne -> Event
+  seat                ManyToOne -> Seat
+  priceTier           ManyToOne -> PriceTier
+  status              AVAILABLE, HELD, BOOKED
+  heldUntil           timestamp, nullable
+  version             @Version  (optimistic locking)
+  unique constraint on (event, seat)
+
+Booking
+  user                ManyToOne -> User
+  event               ManyToOne -> Event
+  status              PENDING, CONFIRMED, CANCELLED, EXPIRED
+  totalAmount         BigDecimal
+  expiresAt           timestamp (end of the hold window)
+  items               OneToMany -> BookingItem (cascade ALL, orphanRemoval)
+  payment             OneToOne -> Payment (mappedBy)
+
+BookingItem
+  booking             ManyToOne -> Booking
+  eventSeat           ManyToOne -> EventSeat
+  price               BigDecimal (copied at booking time. Why copy it?)
+
+Payment
+  booking             OneToOne -> Booking (owning side)
+  amount, status (SUCCESS, FAILED), providerRef, attemptedAt
+
+PaymentAttemptLog     (written even when the booking rolls back)
+  bookingId, amount, outcome, message, attemptedAt
+
+AuditEntry            (the ShelfWise audit, now as a table)
+
+Mapping rules (non-negotiable):
+  - EVERY @ManyToOne and @OneToOne is fetch = LAZY. Know why the default
+    is EAGER for these and why that is bad.
+  - Bidirectional relations get helper methods (addSeat / removeSeat)
+    that set BOTH sides.
+  - Write equals/hashCode for entities correctly (read up on why using
+    all fields, or a generated id, is a trap). Do NOT use Lombok @Data
+    on entities. Know why.
+  - Money is BigDecimal with a fixed precision and scale. Never double.
+  - Enums are stored as STRING, never ORDINAL. Know why.
+
+--------------------------------------------------------------------------
+5. BUSINESS RULES
+--------------------------------------------------------------------------
+R1.  Only the venue's organizer (or ADMIN) can add seats to it or
+     create events in it.
+R2.  Publishing an event generates one EventSeat per venue seat, with the
+     right PriceTier picked from the seat's section. Every seat must be
+     covered by exactly one tier, otherwise publishing fails.
+R3.  Events cannot overlap at the same venue.
+R4.  Only PUBLISHED events whose startsAt is in the future can be booked.
+R5.  Hold: a user picks 1-6 seats. ALL of them must be AVAILABLE,
+     otherwise NOTHING is held (all-or-nothing). They become HELD with
+     heldUntil = now + hold window (config, default 10 minutes).
+     A PENDING booking is created.
+R6.  A user can have at most 1 PENDING booking per event.
+R7.  Confirm: only before expiresAt. The mock payment is charged. On
+     success: seats -> BOOKED, booking -> CONFIRMED, payment saved.
+     On failure: seats -> AVAILABLE, booking -> CANCELLED, AND a
+     PaymentAttemptLog row must still exist (see T3).
+R8.  Cancel (by the user): PENDING -> seats released. CONFIRMED -> only
+     if the event starts more than 24 hours later. Then the seats are
+     released and a refund Payment row is created.
+R9.  Expiry: a scheduled job (@Scheduled, every 30 seconds) finds PENDING
+     bookings past expiresAt, marks them EXPIRED and releases their
+     seats. It must process them in batches and not load the whole
+     table.
+R10. Cancelling an event (organizer): every CONFIRMED booking becomes
+     CANCELLED with a refund, in ONE transaction per event. If one
+     refund fails, think about what should happen to the others.
+     Decide, implement it, and write down your reasoning.
+R11. Mock payment gateway: a bean that fails with a configurable
+     probability (payment.failure-rate, default 0.2) and adds a
+     configurable delay. Use a @Profile to switch the "always succeed"
+     and "random failure" implementations.
+
+--------------------------------------------------------------------------
+6. API ENDPOINTS
+--------------------------------------------------------------------------
+Base path: /api/v1   (all lists are paginated with Spring's Pageable)
+
+Users       POST /users, GET /users/{id}
+
+Venues      POST /venues
+            POST /venues/{id}/seats/bulk   body: sections, rows, seats
+                                           per row (e.g. 500 seats at once)
+            GET  /venues/{id}
+            GET  /venues?city=
+
+Events      POST /events                   (DRAFT)
+            PUT  /events/{id}              (only while DRAFT)
+            POST /events/{id}/publish      (R2)
+            POST /events/{id}/cancel       (R10)
+            GET  /events/{id}              (with venue, categories, tiers)
+            GET  /events                   search, see section 7
+            GET  /events/{id}/seats        seat map: section, row, number,
+                                           status, price. Must be ONE or
+                                           TWO queries, never N.
+
+Bookings    POST /bookings/hold            body: eventId, eventSeatIds
+            POST /bookings/{id}/confirm
+            POST /bookings/{id}/cancel
+            GET  /bookings/{id}
+            GET  /users/{id}/bookings?status=
+
+Reports     GET  /reports/events/{id}/sales      (ADMIN / organizer)
+            GET  /reports/revenue?from=&to=&groupBy=day|event|city
+            GET  /reports/top-events?limit=10
+
+Admin       GET  /admin/audit
+
+Status codes as in ShelfWise. Add:
+  409  seat already taken / optimistic lock conflict
+  410  Gone: confirming an expired booking
+  422  Unprocessable: business rule violation on a valid request
+       (decide where you use 409 vs 422, and be consistent)
+
+--------------------------------------------------------------------------
+7. SPRING DATA JPA  (L32)
+--------------------------------------------------------------------------
+- Derived query methods for the simple lookups.
+- @Query JPQL for: the overlap check (R3), finding expired bookings (R9).
+- One native query, where JPQL cannot do it (your choice, justify it).
+- Event search, GET /events, with ALL of these optional filters:
+    city, categoryIds, from (date), to (date), minPrice, maxPrice,
+    q (title contains, case-insensitive), onlyAvailable (has at least one
+    AVAILABLE seat)
+  Build it with JPA Specifications, not 2^8 repository methods.
+- Interface-based projection for the event list (id, title, startsAt,
+  venueName, city, minPrice). The list endpoint must NOT load full
+  entities.
+- @Modifying bulk update for releasing seats in R9. Know what happens to
+  the persistence context after a bulk update.
+- JPA auditing (@CreatedDate, @LastModifiedDate) for BaseEntity.
+
+N+1 exercise (mandatory, write it in NOTES.txt):
+  1. Write GET /users/{id}/bookings naively: Booking -> items ->
+     eventSeat -> seat, plus Booking -> event -> venue.
+  2. Count the SQL queries for a user with 10 bookings. Write the number.
+  3. Fix it with JOIN FETCH. Count again.
+  4. Fix it a second way with @EntityGraph. Count again.
+  5. Try a third way: batch fetching (Hibernate batch size). Count again.
+  6. Explain why JOIN FETCH on two collections at once fails
+     (MultipleBagFetchException), and how you got around it.
+
+--------------------------------------------------------------------------
+8. JDBC / JdbcTemplate  (L26-27)
+--------------------------------------------------------------------------
+- The Reports module does NOT use JPA. Reports are read-heavy aggregate
+  queries, so they are a natural fit for SQL.
+- Step 1 (L26): write /reports/events/{id}/sales with plain JDBC:
+  DataSource -> Connection -> PreparedStatement -> ResultSet, try-with-
+  resources, mapping by hand. Feel the boilerplate.
+- Step 2 (L27): rewrite all three reports with NamedParameterJdbcTemplate
+  and RowMapper. Delete the plain JDBC version (keep it in git history).
+- Seat bulk insert (POST /venues/{id}/seats/bulk): compare the time of
+    (a) saveAll() with JPA, no batching config
+    (b) saveAll() with Hibernate JDBC batching turned on (find out why
+        IDENTITY ids break batching and what you change)
+    (c) JdbcTemplate.batchUpdate
+  for 2000 seats. Write the three timings in NOTES.txt.
+- Know the answer: when would you pick JdbcTemplate over JPA in a real
+  project?
+
+--------------------------------------------------------------------------
+9. HIBERNATE INTERNALS  (L28-29)  -- experiments, NOTES.txt
+--------------------------------------------------------------------------
+H1. Dirty checking: inside a @Transactional method, load an Event,
+    change its title, and do NOT call save(). Is it updated? Why?
+H2. First-level cache: in one transaction, call findById twice for the
+    same id. How many SELECTs? Now do it in two separate transactions.
+H3. Entity states: show transient -> managed -> detached -> removed in
+    one test method, logging entityManager.contains() at each step.
+H4. persist vs merge: what does merge return, and which object is managed
+    afterwards?
+H5. LazyInitializationException: produce it on purpose (outside a
+    transaction, with open-in-view false). Then list 3 proper fixes and
+    1 "fix" you should never use.
+H6. flush vs commit: when does Hibernate actually send the SQL?
+
+--------------------------------------------------------------------------
+10. TRANSACTIONS + CONCURRENCY  (L33-34)  <-- most important section
+--------------------------------------------------------------------------
+T1. Hold (R5) is ONE transaction. If seat 4 of 4 is not available,
+    seats 1-3 must NOT stay held. Prove it with a test request.
+
+T2. Double booking. Two users hold the same seat at the same moment.
+    a) First, version 1 WITHOUT @Version. Write a small script (bash with
+       curl &, or a Java/Node script) that fires 50 parallel holds for
+       the same seat. Count how many succeed. (Probably more than 1.)
+    b) Add optimistic locking (@Version on EventSeat). Catch the
+       optimistic lock failure and turn it into a 409 "seat just taken".
+       Run the script again: exactly 1 success.
+    c) In a separate git branch, solve it with pessimistic locking
+       (PESSIMISTIC_WRITE + a lock timeout). Run it again.
+    d) Write in NOTES.txt: which one you kept, and when you would choose
+       the other one.
+
+T3. Propagation. When confirm fails because of payment, the booking
+    transaction rolls back, BUT the PaymentAttemptLog row must survive.
+    - Put the logging in a SEPARATE bean with REQUIRES_NEW.
+    - First, put it in the SAME class and watch REQUIRES_NEW being
+      ignored. This is the self-invocation trap from ShelfWise Part 2,
+      now with @Transactional.
+
+T4. Rollback rules. Make the payment gateway throw a CHECKED exception.
+    Does the transaction roll back? Fix it with rollbackFor, and explain
+    the default rule.
+
+T5. readOnly. Mark all query services readOnly = true. Find out what it
+    actually changes in Hibernate (flush mode, dirty checking).
+
+T6. Isolation. Pick one read in the reports that could show
+    inconsistent numbers under concurrent bookings. Explain which
+    isolation level fixes it and its cost. (Implementing it is optional,
+    explaining it is mandatory.)
+
+T7. @Transactional placement rules. Write down why each of these does
+    not work: on a private method, on a method called from the same
+    class, on a controller method that catches the exception itself.
+
+T8. The scheduler (R9) and a user confirming the SAME booking at the same
+    second. What happens? Make sure exactly one of them wins, cleanly.
+
+--------------------------------------------------------------------------
+11. PHASE BY PHASE PLAN
+--------------------------------------------------------------------------
+Week 1
+  Day 1   Init, docker-compose Postgres, profiles, carry-over code
+  Day 2   (L26-27) Reports with JDBC -> JdbcTemplate (use a few
+          hand-inserted rows for now), bulk seat insert comparison
+  Day 3   (L28-29) User, Venue, Seat entities + Hibernate experiments
+          H1-H6
+  Day 4-5 (L30-31) Full domain model, relationships, Flyway migrations
+
+Week 2
+  Day 6-7 (L32) Repositories, event CRUD, publish (R2, R3), search with
+          Specifications, projections
+  Day 8   N+1 exercise
+  Day 9-10 (L33-34) Hold / confirm / cancel, T1, T3, T4, T5
+
+Week 3
+  Day 11  T2 concurrency script, optimistic vs pessimistic
+  Day 12  Scheduler R9, T8, event cancel R10
+  Day 13  T6, T7, NOTES.txt, cleanup
+  Day 14  Checklist, requests.http, README
+
+--------------------------------------------------------------------------
+12. DONE CHECKLIST
+--------------------------------------------------------------------------
+[ ] docker compose up + app start = working system, no manual SQL
+[ ] Schema managed by Flyway, ddl-auto = validate
+[ ] open-in-view = false, and no LazyInitializationException anywhere
+[ ] Publishing an event with 500 seats creates 500 EventSeats quickly
+    (check the batch insert in the SQL log)
+[ ] Holding 4 seats where 1 is taken -> 409, and 0 seats stay held
+[ ] 50 parallel holds on one seat -> exactly 1 success, 49 x 409
+[ ] Failed payment -> booking CANCELLED, seats AVAILABLE, and a
+    PaymentAttemptLog row EXISTS
+[ ] Confirming after expiry -> 410
+[ ] Expired holds are released by the scheduler automatically
+[ ] Cancelling an event refunds every confirmed booking
+[ ] GET /events with all 8 filters works, using Specifications
+[ ] GET /events/{id}/seats: max 2 SQL queries, whatever the seat count
+[ ] GET /users/{id}/bookings: query count does not grow with the
+    number of bookings
+[ ] Reports use JdbcTemplate, not JPA
+[ ] No entity is ever returned from a controller
+[ ] No EAGER fetch anywhere
+[ ] NOTES.txt has: N+1 numbers, batch insert timings, H1-H6, T2-T8
+[ ] requests.http covers every endpoint and every error case
+[ ] README: how to run, ER diagram (draw.io / Excalidraw image), and
+    5 design decisions with the reason behind each
+
+--------------------------------------------------------------------------
+13. DO NOT
+--------------------------------------------------------------------------
+- No Spring Security yet (Part 2). The X-User-Id header is temporary.
+- No Redis, Kafka or microservices. One service, one database.
+- Do not "fix" N+1 or lazy loading by switching to EAGER.
+- Do not wrap everything in @Transactional "just in case". Every
+  @Transactional must have a reason you can say out loud.
+- Do not use synchronized / locks in Java for the double booking. With
+  2 app instances, Java locks do nothing. The database must enforce it.
+
+--------------------------------------------------------------------------
+14. INTERVIEW QUESTIONS
+--------------------------------------------------------------------------
+1.  What is the N+1 problem? Show 3 fixes and when each one fits.
+2.  LAZY vs EAGER: why are ManyToOne / OneToOne EAGER by default, and
+    why do you override that?
+3.  What is the persistence context? What is dirty checking?
+4.  Optimistic vs pessimistic locking: how each works at the SQL level,
+    and when to choose which.
+5.  Explain REQUIRED, REQUIRES_NEW, NESTED and MANDATORY with an example
+    from SeatLock.
+6.  Why does @Transactional not work on self-invocation or private
+    methods? (Link it to AOP proxies.)
+7.  Which exceptions roll back by default? Why are checked exceptions
+    different?
+8.  What does open-in-view do, and why do many teams turn it off?
+9.  JPA vs JdbcTemplate: when do you pick each one?
+10. What are dirty read, non-repeatable read and phantom read? Which
+    isolation level prevents which?
+11. How does @Version work? What SQL does Hibernate generate for it?
+12. Why are Java locks useless for preventing double booking in
+    production?
+13. CascadeType.ALL + orphanRemoval: what exactly happens when you
+    remove an item from booking.items?
+14. Walk me through your hold -> confirm flow, and every place it can
+    fail. (This is your "tell me about your project" answer.)
+
+--------------------------------------------------------------------------
+NEXT
+--------------------------------------------------------------------------
+After Lecture 40: see the folder
+"Lecture 40 - Project 4 - SeatLock Part 2". It continues in
+the SAME code (which stays in this folder). You add authentication,
+authorization, Google login, a proper test suite and deployment.
+==========================================================================
