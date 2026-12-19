@@ -26,8 +26,8 @@ public class StudentController {
 
     // TODO ৬: parameter-এর সামনে দুটো annotation
     @PostMapping
-    public ResponseEntity<StudentResponseDto> createStudent(
-            CreateStudentRequestDto requestDto) {
+    public ResponseEntity<StudentResponseDto> createStudent(@RequestBody @Valid CreateStudentRequestDto requestDto) {
+        System.out.println("requestDto" + requestDto);
         StudentResponseDto created = studentService.createStudent(requestDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }

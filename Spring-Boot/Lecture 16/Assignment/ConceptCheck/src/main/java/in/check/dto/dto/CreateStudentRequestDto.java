@@ -10,12 +10,18 @@ import jakarta.validation.constraints.Size;
 public class CreateStudentRequestDto {
 
     // TODO ৩: ফাঁকা/শুধু space নয় + ২ থেকে ৫০ অক্ষর
+    @NotBlank(message = "Name is required")
+    @Size(max = 50, min = 2, message = "name should be under 2 to 50 char")
     private String name;
 
     // TODO ৩: ফাঁকা নয় + সঠিক email format
+    @NotBlank(message = "Email is required")
+    @Email(message = "Please enter vaild email")
     private String email;
 
     // TODO ৩: দিতেই হবে + কমপক্ষে ১৮
+    @NotNull(message = "given age")
+    @Min(value = 18, message = "age should be 18")
     private Integer age;
 
     public String getName() { return name; }

@@ -43,6 +43,12 @@ public class StudentService {
     private Student mapToEntity(CreateStudentRequestDto requestDto) {
         Student student = new Student();
         // TODO ৪
+        student.setName(requestDto.getName());
+        student.setAge(requestDto.getAge());
+        student.setEmail(requestDto.getEmail());
+        student.setRole("STUDENT");
+        student.setCreatedAt(LocalDateTime.now());
+        student.setDeleted(false);
 
         return student;
     }
@@ -51,6 +57,11 @@ public class StudentService {
     private StudentResponseDto mapToDto(Student student) {
         StudentResponseDto responseDto = new StudentResponseDto();
         // TODO ৫
+        responseDto.setName(student.getName());
+        responseDto.setEmail(student.getEmail());
+        responseDto.setAge(student.getAge());
+        responseDto.setId(student.getId());
+        responseDto.setMessage("This is created");
 
         return responseDto;
     }

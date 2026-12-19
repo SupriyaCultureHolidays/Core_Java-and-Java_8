@@ -48,10 +48,14 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 
 // TODO ১
+@SpringBootApplication
 public class DtoCheckApplication {
 
     public static void main(String[] args) {
         // TODO ২
+        // ConfigurableApplicationContext context = SpringApplication.run(DtoCheckApplication.class, args);
+        ConfigurableApplicationContext context = SpringApplication.run(DtoCheckApplication.class, args);
+        System.out.println("Context : " + context);
 
         System.out.println("Student API ready on http://localhost:8116");
     }
