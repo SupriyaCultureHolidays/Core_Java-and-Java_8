@@ -11,20 +11,23 @@ import java.util.concurrent.atomic.AtomicLong;
 @Service
 public class StudentService {
 
-    public record Student(Long id, String name, Integer age, String email) {}
+    public record Student(Long id, String name, Integer age, String email) {
+    }
 
     // DB-র বদলে একটা Map — অ্যাপ বন্ধ হলে data মুছে যায়
     private final Map<Long, Student> store = new ConcurrentHashMap<>();
     private final AtomicLong nextId = new AtomicLong(1);
 
     public StudentService() {
-        create("Riya", 21, "riya@gmail.com");      // id 1 আগে থেকেই আছে
+        create("Riya", 21, "riya@gmail.com"); // id 1 আগে থেকেই আছে
     }
 
     public Student getStudent(Long id) {
         // TODO ৩
-
-        return store.get(id);   // placeholder — TODO ৩ লেখার পরে এই লাইন মুছে দাও (না পেলে null ফেরত দেয়!)
+        return Optional.ofNullable(store.get(id))
+                .orElseThrow(() -> new StudentNotFoundException("Student with id " + id + " not found"));
+        // return store.get(id); // placeholder — TODO ৩ লেখার পরে এই লাইন মুছে দাও (না
+        // পেলে null ফেরত দেয়!)
     }
 
     public Student create(String name, Integer age, String email) {

@@ -5,5 +5,6 @@ public class StudentNotFoundException extends RuntimeException {
 
     public StudentNotFoundException(String message) {
         // TODO ২
+        super(message);
     }
 }

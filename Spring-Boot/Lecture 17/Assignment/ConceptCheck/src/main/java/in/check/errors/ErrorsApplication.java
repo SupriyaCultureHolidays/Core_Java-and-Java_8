@@ -42,10 +42,13 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 
 // TODO ১
+@SpringBootApplication
 public class ErrorsApplication {
 
     public static void main(String[] args) {
         // TODO ১
+        ConfigurableApplicationContext context = SpringApplication.run(ErrorsApplication.class, args);
+        System.out.println("Context : " + context);
 
         System.out.println("Student API ready on http://localhost:8080");
     }

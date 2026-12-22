@@ -33,7 +33,7 @@ public class StudentController {
     }
 
     @PostMapping
-    public ResponseEntity<Student> create(/* TODO ৮ */ @RequestBody CreateStudentRequest req) {
+    public ResponseEntity<Student> create(@Valid @RequestBody CreateStudentRequest req) {
         Student saved = studentService.create(req.name(), req.age(), req.email());
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
