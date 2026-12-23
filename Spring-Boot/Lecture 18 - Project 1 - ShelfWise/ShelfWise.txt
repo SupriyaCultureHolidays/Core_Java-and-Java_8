@@ -69,8 +69,7 @@ Create the project on start.spring.io:
   Dependencies : Spring Web
                  Validation
                  Spring Boot DevTools
-                 Lombok (optional. Better to write getters/constructors
-                         by hand first, then switch to Lombok)
+                 Lombok (optional. Better to write getters/constructors by hand first, then switch to Lombok)
 
 Create the Spring Boot project inside this folder
 ("Lecture 18 - Project 1 - ShelfWise"). Project 2 continues
