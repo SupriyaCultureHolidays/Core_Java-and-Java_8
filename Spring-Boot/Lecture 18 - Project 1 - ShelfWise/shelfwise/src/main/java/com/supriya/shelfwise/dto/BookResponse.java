@@ -1,6 +1,9 @@
-package com.supriya.shelfwise.dto.request;
+package com.supriya.shelfwise.dto;
 
-public class CreateBookRequest {
+import com.supriya.shelfwise.model.Book.Category;
+
+public class BookResponse {
+    private Long id;
     private String isbn;
     private String title;
     private String author;
@@ -8,8 +11,8 @@ public class CreateBookRequest {
     private int totalCopies;
     private int availableCopies;
 
-    public enum Category {
-        FICTION, SCIENCE, HISTORY, TECHNOLOGY, OTHER;
+    public Long getId() {
+        return id;
     }
 
     public String getIsbn() {
@@ -36,6 +39,10 @@ public class CreateBookRequest {
         return availableCopies;
     }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     public void setIsbn(String isbn) {
         this.isbn = isbn;
     }
@@ -59,5 +66,4 @@ public class CreateBookRequest {
     public void setAvailableCopies(int availableCopies) {
         this.availableCopies = availableCopies;
     }
-
 }
